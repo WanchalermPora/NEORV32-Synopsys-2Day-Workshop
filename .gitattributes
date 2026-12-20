@@ -1,0 +1,5 @@
+# GitHub language statistics
+third_party/** linguist-vendored
+golden/**      linguist-generated
+*.f            linguist-language=Text
+*.sdc          linguist-language=Tcl
