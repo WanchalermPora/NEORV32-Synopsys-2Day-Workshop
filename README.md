@@ -1,5 +1,7 @@
 # NEORV32 CPU Core Design & ASIC Implementation: 2-Day Workshop
 
+[![check](https://github.com/WanchalermPora/NEORV32-Synopsys-2Day-Workshop/actions/workflows/check.yml/badge.svg)](https://github.com/WanchalermPora/NEORV32-Synopsys-2Day-Workshop/actions/workflows/check.yml)
+
 Hands-on course material: take the open-source [NEORV32](https://github.com/stnolting/neorv32) RISC-V processor from VHDL to a routed layout on the Synopsys SAED 32nm educational kit with Fusion Compiler, Library Manager, VCS and Verdi.
 
 - **Day 1: RTL to gates.** Design library and elaboration, core anatomy, one-change-at-a-time PPA experiments, and a custom RISC-V instruction verified in simulation.
@@ -10,7 +12,8 @@ Hands-on course material: take the open-source [NEORV32](https://github.com/stno
 No licences needed for the RTL simulation:
 
 ```bash
-sudo apt-get install ghdl gcc-riscv64-unknown-elf picolibc-riscv64-unknown-elf tcl make python3
+sudo apt-get install ghdl gcc-riscv64-unknown-elf \
+     picolibc-riscv64-unknown-elf tcl make python3
 make check          # full-system simulation: solution passes, unfinished skeleton fails
 make sim            # simulate YOUR custom function unit (rtl/lab/)
 ```
@@ -43,24 +46,24 @@ The SRAM macros replace NEORV32's inferred memories through its swappable-memory
 
 ## Repository layout
 
-```
-config/            site_template.tcl    EDK paths (copy to site.tcl, never commit it)
-constraints/       neorv32_asic_top.sdc
-docs/              lab_manual.md, instructor_notes.md, lecture_outline.md, audit_resolution.md
-filelists/         rtl_asic.f           one RTL list for Fusion Compiler, VCS and GHDL
-rtl/top/           ASIC top level
-rtl/asic/          SAED32 SRAM replacements for IMEM and DMEM
-rtl/lab/           student custom function unit (Module 4)
-scripts/fc/        Fusion Compiler flow, 02_elaborate ... 06_finish_export
-scripts/lm/        Library Manager: SRAM NDM
-scripts/sim/       VCS and GHDL simulation
-sim/               SRAM simulation models, testbench
-sw/cfu_test/       test firmware (C)
-solutions/         instructor solution (remove for the student release)
-golden/            reference logs and reports
-third_party/       NEORV32 v1.13.9 (BSD-3-Clause), unmodified
-.github/workflows/ CI: make check on every push
-```
+| Path | Content |
+|---|---|
+| `config/` | `site_template.tcl`: EDK paths (copy to `site.tcl`, never commit it) |
+| `constraints/` | `neorv32_asic_top.sdc` |
+| `docs/` | lab manual, instructor notes, lecture outline, audit resolution |
+| `filelists/` | `rtl_asic.f`: one RTL list for Fusion Compiler, VCS and GHDL |
+| `rtl/top/` | ASIC top level |
+| `rtl/asic/` | SAED32 SRAM replacements for IMEM and DMEM |
+| `rtl/lab/` | student custom function unit (Module 4) |
+| `scripts/fc/` | Fusion Compiler flow, `02_elaborate` … `06_finish_export` |
+| `scripts/lm/` | Library Manager: SRAM NDM |
+| `scripts/sim/` | VCS and GHDL simulation |
+| `sim/` | SRAM simulation models, testbench |
+| `sw/cfu_test/` | test firmware (C) |
+| `solutions/` | instructor solution (not in the student release) |
+| `golden/` | reference logs and reports |
+| `third_party/neorv32/` | NEORV32 v1.13.9 (BSD-3-Clause), unmodified |
+| `.github/workflows/` | CI: `make check` on every push |
 
 ## Versions
 
@@ -74,4 +77,4 @@ The RTL, firmware and testbench are verified in GHDL, and every Tcl script is ch
 
 - `third_party/neorv32/`: BSD-3-Clause, see `third_party/neorv32/LICENSE`.
 - SAED32 EDK files are licensed to your institution and are **not** part of this repository.
-- Workshop material: choose a licence and add a `LICENSE` file before making the repository public.
+- Workshop material: no licence chosen yet. Until a `LICENSE` file is added, all rights are reserved by the author.
