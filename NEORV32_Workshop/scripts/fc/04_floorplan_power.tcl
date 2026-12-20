@@ -1,0 +1,76 @@
+# =============================================================================
+# NEORV32 Workshop - Module 7: floorplan, macro placement, power network
+# -----------------------------------------------------------------------------
+#   fc_shell -f scripts/fc/04_floorplan_power.tcl -x "set CONFIG A"
+# Input : block <BLOCK>/synthesized
+# Output: block <BLOCK>/floorplan, reports/config_<CONFIG>/floorplan/*.rpt
+# Day 2 normally runs configuration A only.
+# =============================================================================
+
+source ./scripts/fc/00_common.tcl
+
+open_lib $LIB_NAME
+copy_block -from $BLOCK/synthesized -to $BLOCK/floorplan -force
+open_block $BLOCK/floorplan
+ws_setup_scenario
+
+# ---- routing layers: M1-M7 for signals, M8/M9 for the power mesh ------------
+set_attribute [get_layers {M1 M3 M5 M7 M9}] routing_direction horizontal
+set_attribute [get_layers {M2 M4 M6 M8}]    routing_direction vertical
+set_ignored_layers -max_routing_layer M7
+
+# ---- die and core: square, 50 % utilisation, 10 um ring space ---------------
+# 50 % (not 70 %) because five SRAM macros take a large share of a small core.
+initialize_floorplan -core_utilization 0.50 -shape R -side_ratio {1 1} -core_offset {10}
+
+# ---- pins on all four sides ------------------------------------------------
+place_pins -self
+
+# ---- SRAM macros: placed by the tool, then fixed, with a keep-out halo -----
+set macros [get_cells -hierarchical -filter "design_type==macro"]
+puts "Placing [sizeof_collection $macros] SRAM macros"
+create_keepout_margin -type hard -outer {5 5 5 5} $macros
+create_placement -floorplan
+set_fixed_objects $macros
+
+# ---- power network ----------------------------------------------------------
+if {[sizeof_collection [get_nets -quiet VDD]] == 0} { create_net -power VDD }
+if {[sizeof_collection [get_nets -quiet VSS]] == 0} { create_net -ground VSS }
+connect_pg_net -automatic
+
+# core ring on M7/M8
+create_pg_ring_pattern core_ring -horizontal_layer M7 -vertical_layer M8 \
+  -horizontal_width 2 -vertical_width 2 -horizontal_spacing 1 -vertical_spacing 1
+set_pg_strategy s_ring -core -pattern {{name: core_ring} {nets: {VDD VSS}} {offset: {2 2}}}
+
+# mesh over the core on M7 (horizontal) and M8 (vertical)
+create_pg_mesh_pattern core_mesh -layers { \
+  {{horizontal_layer: M7} {width: 1} {spacing: interleaving} {pitch: 20}} \
+  {{vertical_layer: M8}   {width: 1} {spacing: interleaving} {pitch: 20}} }
+set_pg_strategy s_mesh -core -pattern {{name: core_mesh} {nets: {VDD VSS}}} \
+  -extension {{stop: outermost_ring}}
+
+# standard-cell rails on M1
+create_pg_std_cell_conn_pattern rail_pat -layers {M1}
+set_pg_strategy s_rail -core -pattern {{name: rail_pat} {nets: {VDD VSS}}}
+
+# SRAM power pins to the mesh
+create_pg_macro_conn_pattern macro_pat -pin_conn_type scattered_pin -layers {M5 M6}
+set_pg_strategy s_macro -macros $macros -pattern {{name: macro_pat} {nets: {VDD VSS}}}
+
+compile_pg -strategies {s_ring s_mesh s_rail s_macro}
+
+# ---- checks -------------------------------------------------------------------
+file mkdir $REPORT_ROOT/floorplan
+redirect -file $REPORT_ROOT/floorplan/pg_connectivity.rpt {check_pg_connectivity}
+redirect -file $REPORT_ROOT/floorplan/pg_drc.rpt          {check_pg_drc}
+redirect -file $REPORT_ROOT/floorplan/macros.rpt {
+  foreach_in_collection m $macros {
+    puts "[get_object_name $m]  [get_attribute $m ref_name]  origin=[get_attribute $m origin]"
+  }
+}
+
+save_block
+save_lib
+puts "\[OK\] floorplan and power network: $BLOCK/floorplan"
+exit

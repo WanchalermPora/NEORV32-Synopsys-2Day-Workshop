@@ -1,0 +1,101 @@
+# =============================================================================
+# NEORV32 Workshop - shared setup, sourced by every fc_shell script
+# -----------------------------------------------------------------------------
+# * reads config/site.tcl (EDK paths) and checks that every file exists
+# * defines the run configuration (CONFIG = A|B|C|D) and its generics
+# * defines helpers: ws_read_filelist, ws_setup_scenario, ws_reports
+# Run all fc_shell scripts from the repository root, e.g.
+#     fc_shell -f scripts/fc/02_elaborate.tcl -x "set CONFIG B"
+# =============================================================================
+
+set WS_ROOT [pwd]
+if {![file exists $WS_ROOT/config/site.tcl]} {
+  puts "Error: config/site.tcl not found. Copy config/site_template.tcl and edit it."
+  exit 1
+}
+source $WS_ROOT/config/site.tcl
+
+set DESIGN_NAME "neorv32_asic_top"
+set WORK_DIR    "$WS_ROOT/work"
+set LIB_NAME    "$WORK_DIR/${DESIGN_NAME}.nlib"
+set OUT_DIR     "$WS_ROOT/outputs"
+file mkdir $WORK_DIR $OUT_DIR
+
+# ---- configuration under test (Module 3: one change at a time against A) -------
+if {![info exists CONFIG]} { set CONFIG "A" }
+switch -- $CONFIG {
+  A { set CONFIG_DESC "baseline: RV32IMC, serial multiplier, flip-flop register file"
+      set CONFIG_PARAMS "" }
+  B { set CONFIG_DESC "A + single-cycle-array multiplier (CPU_FAST_MUL_EN)"
+      set CONFIG_PARAMS "CPU_FAST_MUL_EN=true" }
+  C { set CONFIG_DESC "A + 16-register RV32E (RISCV_ISA_E)"
+      set CONFIG_PARAMS "RISCV_ISA_E=true" }
+  D { set CONFIG_DESC "A + latch-based register file (CPU_RF_ARCH_SEL=3)"
+      set CONFIG_PARAMS "CPU_RF_ARCH_SEL=3" }
+  default { puts "Error: CONFIG must be A, B, C or D (got '$CONFIG')"; exit 1 }
+}
+set BLOCK "${DESIGN_NAME}_${CONFIG}"
+set REPORT_ROOT "$WS_ROOT/reports/config_${CONFIG}"
+file mkdir $REPORT_ROOT
+puts "\n=== NEORV32 workshop: configuration $CONFIG - $CONFIG_DESC ===\n"
+
+set_host_options -max_cores $HOST_CORES
+
+# ---- check site paths before anything else ----------------------------------------
+proc ws_require {args} {
+  set missing 0
+  foreach v $args {
+    upvar #0 $v p
+    if {![file exists $p]} { puts "Error: $v = '$p' does not exist (edit config/site.tcl)"; incr missing }
+  }
+  if {$missing} { exit 1 }
+}
+
+# ---- RTL file list: one source of truth for FC, VCS and GHDL ----------------------
+proc ws_read_filelist {fl} {
+  global WS_ROOT
+  set files {}
+  set fh [open "$WS_ROOT/$fl" r]
+  while {[gets $fh line] >= 0} {
+    set line [string trim $line]
+    if {$line eq "" || [string index $line 0] eq "#"} { continue }
+    lappend files "$WS_ROOT/$line"
+  }
+  close $fh
+  return $files
+}
+
+# ---- one mode / one corner / one scenario (typical, 1.05 V, 25 C) -----------------
+# The workshop uses the TT libraries only. Multi-corner analysis is an
+# extension exercise (instructor notes).
+proc ws_setup_scenario {} {
+  global TLUP_MAX TLUP_MIN TLUP_MAP WS_ROOT
+  remove_scenarios -all
+  remove_modes -all
+  remove_corners -all
+  create_mode func
+  create_corner tt
+  create_scenario -name func@tt -mode func -corner tt
+  current_scenario func@tt
+  if {[sizeof_collection [get_parasitic_techs -quiet]] == 0} {
+    read_parasitic_tech -tlup $TLUP_MAX -layermap $TLUP_MAP -name maxTLU
+    read_parasitic_tech -tlup $TLUP_MIN -layermap $TLUP_MAP -name minTLU
+  }
+  set_parasitic_parameters -late_spec maxTLU -early_spec minTLU -corners tt
+  source $WS_ROOT/constraints/neorv32_asic_top.sdc
+  set_scenario_status func@tt -active true -setup true -hold true \
+    -leakage_power true -dynamic_power true -max_transition true -max_capacitance true
+}
+
+# ---- standard report set --------------------------------------------------------
+proc ws_reports {stage} {
+  global REPORT_ROOT
+  set d "$REPORT_ROOT/$stage"
+  file mkdir $d
+  redirect -file $d/qor.rpt          {report_qor -summary}
+  redirect -file $d/timing_setup.rpt {report_timing -delay_type max -max_paths 10 -nosplit}
+  redirect -file $d/timing_hold.rpt  {report_timing -delay_type min -max_paths 10 -nosplit}
+  redirect -file $d/area.rpt         {report_area -hierarchy -nosplit}
+  redirect -file $d/power.rpt        {report_power}
+  puts "Reports written to $d"
+}

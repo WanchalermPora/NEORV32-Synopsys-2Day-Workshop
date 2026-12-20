@@ -1,0 +1,52 @@
+# =============================================================================
+# NEORV32 Workshop - site configuration (TEMPLATE)
+# -----------------------------------------------------------------------------
+# Copy to config/site.tcl and edit the paths for your server:
+#     cp config/site_template.tcl config/site.tcl
+# config/site.tcl is in .gitignore: the SAED32 EDK is licensed to your
+# institution through the Synopsys University Program and must not be
+# committed or redistributed. Every path below points INTO your EDK install.
+#
+# File names differ between SAED32 EDK releases. Check each path with
+#     ls <path>
+# before the first run; scripts/fc/00_common.tcl stops with a clear message
+# if one is missing.
+# =============================================================================
+
+# ---- host ------------------------------------------------------------------
+set HOST_CORES 2                       ;# per student, see instructor notes
+
+# ---- SAED32 EDK root ---------------------------------------------------------
+set SAED32_ROOT "/path/to/SAED32_EDK"
+
+# ---- technology ----------------------------------------------------------------
+# Technology file (1 poly, 9 metal). One file for BOTH lm_shell and fc_shell.
+set TECH_TF      "$SAED32_ROOT/tech/milkyway/saed32nm_1p9m_mw.tf"
+# TLU+ parasitic models and the layer map that goes with them
+set TLUP_MAX     "$SAED32_ROOT/tech/star_rcxt/saed32nm_1p9m_Cmax.tluplus"
+set TLUP_MIN     "$SAED32_ROOT/tech/star_rcxt/saed32nm_1p9m_Cmin.tluplus"
+set TLUP_MAP     "$SAED32_ROOT/tech/star_rcxt/saed32nm_tf_itf_tluplus.map"
+
+# ---- standard cells (RVT, typical corner) ---------------------------------------
+# NDM of the RVT standard cells. If your EDK has no NDM, build one with
+# scripts/lm/build_std_ndm.tcl and point this at the result.
+set STD_NDM      "$SAED32_ROOT/lib/stdcell_rvt/ndm/saed32rvt_c.ndm"
+set STD_GDS      "$SAED32_ROOT/lib/stdcell_rvt/gds/saed32nm_rvt.gds"
+set STD_DB_TT    "$SAED32_ROOT/lib/stdcell_rvt/db_nldm/saed32rvt_tt1p05v25c.db"
+set STD_LEF      "$SAED32_ROOT/lib/stdcell_rvt/lef/saed32nm_rvt_1p9m.lef"
+
+# ---- SRAM macros -------------------------------------------------------------------
+# The design uses SRAM1RW512x32 (IMEM) and SRAM1RW1024x8 (DMEM). Confirm both
+# names exist in these files:   grep -c "SRAM1RW512x32\|SRAM1RW1024x8" <file>
+set SRAM_LEF     "$SAED32_ROOT/lib/sram/lef/saed32sram.lef"
+set SRAM_DB_TT   "$SAED32_ROOT/lib/sram/db_nldm/saed32sram_tt1p05v25c.db"
+set SRAM_GDS     "$SAED32_ROOT/lib/sram/gds/saed32sram.gds"
+# Built by Module 1 (scripts/lm/build_sram_ndm.tcl) - normally leave as is
+set SRAM_NDM     "./work/ndm/saed32_sram.ndm"
+
+# ---- physical-design cell names -----------------------------------------------------
+set FILLER_CELLS {SHFILL128_RVT SHFILL64_RVT SHFILL3_RVT SHFILL2_RVT SHFILL1_RVT}
+set TIE_CELLS    {TIEH_RVT TIEL_RVT}
+
+# ---- GDS export -------------------------------------------------------------------
+set GDS_LAYER_MAP "$SAED32_ROOT/tech/milkyway/saed32nm_1p9m_gdsout_mw.map"

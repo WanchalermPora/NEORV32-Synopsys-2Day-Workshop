@@ -1,0 +1,39 @@
+# --- site configuration with licensed EDK paths (never commit) ---
+config/site.tcl
+
+# --- Synopsys run output ---
+work/
+outputs/
+reports/
+logs/
+*.nlib/
+*.ndm/
+alib-52/
+command.log
+default.svf
+*.fsdb
+verdiLog/
+novas*
+csrc/
+simv*
+ucli.key
+vc_hdrs.h
+DVEfiles/
+*.vpd
+
+# --- simulation and firmware build output ---
+sim_ghdl/
+sim_vcs/
+*.ghw
+*.cf
+sw/cfu_test/build/
+sw/cfu_test/main.asm
+sw/cfu_test/imem.hex
+
+# --- editors / OS ---
+.DS_Store
+*~
+*.swp
+.vscode/
+.idea/
+dist/

@@ -1,0 +1,48 @@
+# =============================================================================
+# NEORV32 Workshop - Module 8: fillers, design checks, export
+# -----------------------------------------------------------------------------
+#   fc_shell -f scripts/fc/06_finish_export.tcl -x "set CONFIG A"
+# Input : block <BLOCK>/routed
+# Output: block <BLOCK>/final, outputs/<BLOCK>.{v,spef,sdf,gds},
+#         reports/config_<CONFIG>/final/*.rpt
+#
+# What these checks are - and are not:
+#   check_routes          router DRC/opens/shorts inside Fusion Compiler
+#   check_lvs             connectivity check inside Fusion Compiler
+#   check_pg_connectivity floating power/ground shapes and pins
+# None of these is SIGN-OFF DRC/LVS. Sign-off needs IC Validator (or another
+# sign-off verifier) on the merged GDS - not part of this 2-day course.
+# =============================================================================
+
+source ./scripts/fc/00_common.tcl
+ws_require STD_GDS SRAM_GDS GDS_LAYER_MAP
+
+open_lib $LIB_NAME
+copy_block -from $BLOCK/routed -to $BLOCK/final -force
+open_block $BLOCK/final
+ws_setup_scenario
+
+# ---- filler cells, then reconnect power -----------------------------------------
+create_stdcell_fillers -lib_cells [get_lib_cells */$FILLER_CELLS]
+connect_pg_net -automatic
+
+# ---- checks ---------------------------------------------------------------------
+set d $REPORT_ROOT/final
+file mkdir $d
+redirect -file $d/check_routes.rpt          {check_routes}
+redirect -file $d/check_lvs.rpt             {check_lvs -max_errors 0}
+redirect -file $d/check_pg_connectivity.rpt {check_pg_connectivity}
+ws_reports final
+
+# ---- export -----------------------------------------------------------------------
+write_verilog -exclude {pg_objects physical_only_cells} $OUT_DIR/${BLOCK}.v
+write_parasitics -format spef -output $OUT_DIR/${BLOCK}
+write_sdf $OUT_DIR/${BLOCK}.sdf
+# GDS with the standard-cell and SRAM layouts merged in
+write_gds -design $BLOCK/final -layer_map $GDS_LAYER_MAP -long_names \
+  -merge_files [list $STD_GDS $SRAM_GDS] $OUT_DIR/${BLOCK}.gds
+
+save_block
+save_lib
+puts "\[OK\] finished: outputs/${BLOCK}.gds - now read the reports in $d"
+exit

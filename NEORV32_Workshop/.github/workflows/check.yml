@@ -1,0 +1,38 @@
+# Runs on every push and pull request: no Synopsys tools needed.
+#  - Tcl scripts are well-formed
+#  - firmware builds and fits the 2 KB IMEM
+#  - full-system RTL simulation (GHDL) passes with the solution CFU,
+#    for configurations A, B (fast multiplier) and D (latch register file)
+#  - the untouched student skeleton is caught as FAIL
+name: check
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  rtl-sim:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install GHDL, RISC-V GCC, Tcl
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            ghdl gcc-riscv64-unknown-elf picolibc-riscv64-unknown-elf tcl make python3
+
+      - name: Tool versions
+        run: |
+          ghdl --version | head -1
+          riscv64-unknown-elf-gcc --version | head -1
+
+      - name: make check
+        run: make check
+
+      - name: Keep simulation log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: sim-log
+          path: sim_ghdl/sim.log
