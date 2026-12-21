@@ -36,9 +36,11 @@ DEFAULT : ./libs/neorv32
 neorv32 : ./libs/neorv32
 EOF
 
-mapfile -t FILES < <(grep -v '^\s*#' filelists/rtl_asic.f | sed '/^\s*$/d')
+FILES=()
+while IFS= read -r f; do FILES+=("$f"); done < <(grep -v "^[[:space:]]*#" filelists/rtl_asic.f | sed "/^[[:space:]]*$/d")
 if [ "$CFU" = "solution" ]; then
-  FILES=("${FILES[@]/rtl\/lab\/neorv32_cpu_alu_cfu.vhd/solutions/rtl/neorv32_cpu_alu_cfu.vhd}")
+  [ -f instructor/solutions/rtl/neorv32_cpu_alu_cfu.vhd ] || { echo "instructor/ (private repository) not present: no solution to simulate"; exit 2; }
+  FILES=("${FILES[@]/rtl\/lab\/neorv32_cpu_alu_cfu.vhd/instructor/solutions/rtl/neorv32_cpu_alu_cfu.vhd}")
 fi
 FILES+=(sim/models/saed32_sram_models.vhd sim/tb/tb_neorv32_asic_top.vhd)
 ABS=(); for f in "${FILES[@]}"; do ABS+=("$ROOT/$f"); done

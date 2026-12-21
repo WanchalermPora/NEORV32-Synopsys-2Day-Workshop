@@ -3,9 +3,9 @@
 # -----------------------------------------------------------------------------
 #  Simulation (free tools, runs anywhere)
 #    make sim              GHDL: your CFU (rtl/lab) + firmware, PASS/FAIL
-#    make sim-solution     GHDL: instructor solution
-#    make check            CI: solution must PASS, untouched skeleton must FAIL,
-#                          Tcl scripts must be well-formed
+#    make sim-solution     GHDL: instructor solution (needs instructor/)
+#    make check            CI: Tcl well-formed, untouched skeleton must FAIL,
+#                          solution must PASS (when instructor/ is present)
 #  Synopsys flow (training server; needs config/site.tcl)
 #    make vcs [CFU=solution]          Module 4: VCS + Verdi
 #    make ndm                         Module 1: SRAM NDM (lm_shell)
@@ -41,9 +41,13 @@ tcl-check:
 	tclsh scripts/check_tcl_syntax.tcl scripts/fc/*.tcl scripts/lm/*.tcl config/site_template.tcl constraints/*.sdc
 
 check: tcl-check
-	scripts/sim/run_ghdl.sh --cfu solution
-	scripts/sim/run_ghdl.sh --cfu solution -gCPU_FAST_MUL_EN=true
-	scripts/sim/run_ghdl.sh --cfu solution -gCPU_RF_ARCH_SEL=3
+	@if [ -f instructor/solutions/rtl/neorv32_cpu_alu_cfu.vhd ]; then \
+	  scripts/sim/run_ghdl.sh --cfu solution && \
+	  scripts/sim/run_ghdl.sh --cfu solution -gCPU_FAST_MUL_EN=true && \
+	  scripts/sim/run_ghdl.sh --cfu solution -gCPU_RF_ARCH_SEL=3; \
+	else \
+	  echo "instructor/ not present: skipping solution simulations"; \
+	fi
 	scripts/sim/run_ghdl.sh --cfu lab --expect-fail
 
 vcs:

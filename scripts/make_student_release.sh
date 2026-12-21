@@ -11,7 +11,7 @@ mkdir -p dist
 STAGE="$(mktemp -d)/NEORV32_Workshop"
 mkdir -p "$STAGE"
 git ls-files 2>/dev/null > /tmp/ws_files.txt || find . -type f -not -path './dist/*' -not -path './.git/*' | sed 's|^\./||' > /tmp/ws_files.txt
-grep -vE '^(solutions/|golden/|docs/instructor_notes.md|docs/audit_resolution.md|\.github/)' /tmp/ws_files.txt |
+grep -vE '^(instructor/|\.github/)' /tmp/ws_files.txt |
   while read -r f; do mkdir -p "$STAGE/$(dirname "$f")"; cp -p "$f" "$STAGE/$f"; done
 # the student Makefile has no solution targets
 sed -i -e '/^sim-solution:/,/^$/d' -e '/^check:/,/^$/d' "$STAGE/Makefile"

@@ -16,6 +16,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Fetch private instructor repository (optional)
+        env:
+          TOKEN: ${{ secrets.INSTRUCTOR_TOKEN }}
+        run: |
+          if [ -n "$TOKEN" ]; then
+            git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/WanchalermPora/NEORV32-Synopsys-2Day-Workshop_instructor.git" instructor
+          else
+            echo "INSTRUCTOR_TOKEN not set: solution simulations will be skipped"
+          fi
+
       - name: Install GHDL, RISC-V GCC, Tcl
         run: |
           sudo apt-get update

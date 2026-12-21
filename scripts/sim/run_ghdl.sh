@@ -4,7 +4,7 @@
 # -----------------------------------------------------------------------------
 # usage: scripts/sim/run_ghdl.sh [--cfu lab|solution] [--expect-fail] [--wave]
 #   --cfu lab        simulate the student file rtl/lab/neorv32_cpu_alu_cfu.vhd (default)
-#   --cfu solution   simulate solutions/rtl/neorv32_cpu_alu_cfu.vhd instead
+#   --cfu solution   simulate instructor/solutions/rtl/neorv32_cpu_alu_cfu.vhd instead
 #   --expect-fail    succeed only if the testbench reports FAIL (CI check that the
 #                    unfinished skeleton is caught by the test)
 #   --wave           also write sim_ghdl/wave.ghw (open with GTKWave)
@@ -38,9 +38,11 @@ make -C sw/cfu_test --no-print-directory imem.hex
 cp sw/cfu_test/imem.hex "$OUT/imem.hex"
 
 # 2. RTL file list (+ CFU choice) + SRAM models + testbench
-mapfile -t FILES < <(grep -v '^\s*#' filelists/rtl_asic.f | sed '/^\s*$/d')
+FILES=()
+while IFS= read -r f; do FILES+=("$f"); done < <(grep -v "^[[:space:]]*#" filelists/rtl_asic.f | sed "/^[[:space:]]*$/d")
 if [ "$CFU" = "solution" ]; then
-  FILES=("${FILES[@]/rtl\/lab\/neorv32_cpu_alu_cfu.vhd/solutions/rtl/neorv32_cpu_alu_cfu.vhd}")
+  [ -f instructor/solutions/rtl/neorv32_cpu_alu_cfu.vhd ] || { echo "instructor/ (private repository) not present: no solution to simulate"; exit 2; }
+  FILES=("${FILES[@]/rtl\/lab\/neorv32_cpu_alu_cfu.vhd/instructor/solutions/rtl/neorv32_cpu_alu_cfu.vhd}")
 elif [ "$CFU" != "lab" ]; then
   echo "--cfu must be lab or solution"; exit 2
 fi
@@ -51,7 +53,7 @@ echo ">>> GHDL: analysing ${#FILES[@]} files (CFU: $CFU)"
 ghdl -a "${GFLAGS[@]}" "${FILES[@]}"
 
 # 3. run (from $OUT so the IMEM model finds imem.hex)
-RUNFLAGS=(--max-stack-alloc=0 --ieee-asserts=disable "${GENERICS[@]}")
+RUNFLAGS=(--max-stack-alloc=0 --ieee-asserts=disable ${GENERICS[@]+"${GENERICS[@]}"})
 [ "$WAVE" = 1 ] && RUNFLAGS+=(--wave=wave.ghw)
 set +e
 # elaborate + run in one step (works with the mcode, LLVM and GCC GHDL backends)
