@@ -50,7 +50,7 @@ The SRAM macros replace NEORV32's inferred memories through its swappable-memory
 |---|---|
 | `config/` | `site_template.tcl`: EDK paths (copy to `site.tcl`, never commit it) |
 | `constraints/` | `neorv32_asic_top.sdc` |
-| `docs/` | lab manual, instructor notes, lecture outline, audit resolution |
+| `docs/` | lab manual | lab slides |
 | `filelists/` | `rtl_asic.f`: one RTL list for Fusion Compiler, VCS and GHDL |
 | `rtl/top/` | ASIC top level |
 | `rtl/asic/` | SAED32 SRAM replacements for IMEM and DMEM |
@@ -60,7 +60,6 @@ The SRAM macros replace NEORV32's inferred memories through its swappable-memory
 | `scripts/sim/` | VCS and GHDL simulation |
 | `sim/` | SRAM simulation models, testbench |
 | `sw/cfu_test/` | test firmware (C) |
-| `golden/` | reference logs and reports |
 | `third_party/neorv32/` | NEORV32 v1.13.9 (BSD-3-Clause), unmodified |
 | `.github/workflows/` | CI: `make check` on every push |
 
@@ -70,7 +69,7 @@ See [`VERSIONS.md`](VERSIONS.md). NEORV32 is pinned to **v1.13.9**.
 
 ## Status
 
-The RTL, firmware and testbench are verified in GHDL, and every Tcl script is checked for well-formed syntax. The Synopsys scripts have not yet been run on a licensed install. The first-run checklist is in [`docs/instructor_notes.md`](docs/instructor_notes.md#3-first-run-checklist-before-the-course).
+The RTL, firmware and testbench are verified in GHDL, and every Tcl script is checked for well-formed syntax. The Synopsys scripts have not yet been run on a licensed install. 
 
 ## Licences
 
