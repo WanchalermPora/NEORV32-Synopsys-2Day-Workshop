@@ -60,7 +60,6 @@ The SRAM macros replace NEORV32's inferred memories through its swappable-memory
 | `scripts/sim/` | VCS and GHDL simulation |
 | `sim/` | SRAM simulation models, testbench |
 | `sw/cfu_test/` | test firmware (C) |
-| `solutions/` | instructor solution (not in the student release) |
 | `golden/` | reference logs and reports |
 | `third_party/neorv32/` | NEORV32 v1.13.9 (BSD-3-Clause), unmodified |
 | `.github/workflows/` | CI: `make check` on every push |
