@@ -29,25 +29,17 @@ compile_pg -strategies {s_rail}
 #    compile_pg builds these too, but then deletes all of them as "dangling"
 #    (it does so on M8 and M6, with and without cells), so create_pg_vias makes
 #    them explicitly. check_pg_drc below confirms they are clean.
-create_pg_vias -nets {VDD VSS} -from_layers M6 -to_layers M1 -drc no_check -tag rail_stack
-# Each stack has a landing pad on M2-M5 as wide as the 3 um strap. The router did
-# not keep clear of all of them: on the first server runs it left 18 signal-to-
-# VSS shorts on M3/M4 exactly at these stacks, and extra repair passes did not
-# remove them. A routing blockage over every pad makes them hard obstacles.
-set stack_vias [get_vias -quiet -filter "tag==rail_stack"]
-if {[sizeof_collection $stack_vias] == 0} {
-  set stack_vias [get_vias -quiet -filter "net.name==VDD || net.name==VSS"]
+# One cut per layer: by default create_pg_vias fills the whole rail-strap
+# crossing, so every stack got a 3 um wide pad on M2-M5. Those pads blocked the
+# signal tracks under each strap and the router left shorts against them (and
+# routing blockages over the pads made it far worse). A single-cut stack is no
+# bigger than an ordinary signal via, so the router can work around it.
+foreach {rule code} {r12 VIA12SQ_C r23 VIA23SQ_C r34 VIA34SQ_C r45 VIA45SQ_C r56 VIA56SQ_C} {
+  catch {remove_pg_via_master_rules $rule}
+  set_pg_via_master_rule $rule -contact_code $code -via_array_dimension {1 1}
 }
-set seen [dict create]
-foreach_in_collection v $stack_vias {
-  lassign [get_attribute $v bbox] ll ur
-  set box [list [list [expr {[lindex $ll 0]-0.05}] [expr {[lindex $ll 1]-0.05}]] \
-                [list [expr {[lindex $ur 0]+0.05}] [expr {[lindex $ur 1]+0.05}]]]
-  if {[dict exists $seen $box]} continue
-  dict set seen $box 1
-  create_routing_blockage -layers {M2 M3 M4 M5} -boundary $box -name_prefix pg_stack
-}
-puts "Routing blockages over [dict size $seen] PG via stacks (M2-M5)"
+create_pg_vias -nets {VDD VSS} -from_layers M6 -to_layers M1 -drc no_check \
+  -via_masters {r12 r23 r34 r45 r56}
 # 3. remove the short rail pieces that no strap crosses (beside the SRAMs and
 #    at the core edge): no cell sits on them, they only show up as "floating"
 if {[catch {
