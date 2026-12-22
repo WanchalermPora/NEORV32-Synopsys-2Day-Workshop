@@ -29,14 +29,15 @@ compile_pg -strategies {s_rail}
 #    compile_pg builds these too, but then deletes all of them as "dangling"
 #    (it does so on M8 and M6, with and without cells), so create_pg_vias makes
 #    them explicitly. check_pg_drc below confirms they are clean.
-# One cut per layer: by default create_pg_vias fills the whole rail-strap
-# crossing, so every stack got a 3 um wide pad on M2-M5. Those pads blocked the
-# signal tracks under each strap and the router left shorts against them (and
-# routing blockages over the pads made it far worse). A single-cut stack is no
-# bigger than an ordinary signal via, so the router can work around it.
+# Two cuts per layer, side by side along the rail: by default create_pg_vias
+# fills the whole rail-strap crossing, so every stack got a 3 um wide pad on
+# M2-M5 that blocked the signal tracks under each strap (router shorts). One cut
+# per layer removed the shorts but broke two rules: the tiny M2-M5 pads were
+# below the minimum metal area, and a via into the wide M6 strap needs at least
+# two cuts. A 2x1 array is still small and meets both.
 foreach {rule code} {r12 VIA12SQ_C r23 VIA23SQ_C r34 VIA34SQ_C r45 VIA45SQ_C r56 VIA56SQ_C} {
   catch {remove_pg_via_master_rules $rule}
-  set_pg_via_master_rule $rule -contact_code $code -via_array_dimension {1 1}
+  set_pg_via_master_rule $rule -contact_code $code -via_array_dimension {2 1}
 }
 create_pg_vias -nets {VDD VSS} -from_layers M6 -to_layers M1 -drc no_check \
   -via_masters {r12 r23 r34 r45 r56}
