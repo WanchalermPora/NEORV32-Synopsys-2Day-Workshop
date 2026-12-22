@@ -14,7 +14,7 @@ copy_block -from $BLOCK/synthesized -to $BLOCK/floorplan -force
 open_block $BLOCK/floorplan
 ws_setup_scenario
 
-# ---- routing layers: M1-M7 for signals, M8/M9 for the power mesh ------------
+# ---- routing layers: M1-M7 for signals (the power grid uses M5/M6 too) ------------
 set_attribute [get_layers {M1 M3 M5 M7 M9}] routing_direction horizontal
 set_attribute [get_layers {M2 M4 M6 M8}]    routing_direction vertical
 set_ignored_layers -max_routing_layer M7
@@ -46,15 +46,19 @@ if {[sizeof_collection [get_nets -quiet VDD]] == 0} { create_net -power VDD }
 if {[sizeof_collection [get_nets -quiet VSS]] == 0} { create_net -ground VSS }
 connect_pg_net -automatic
 
-# core ring on M7/M8
-create_pg_ring_pattern core_ring -horizontal_layer M7 -vertical_layer M8 \
-  -horizontal_width 2 -vertical_width 2 -horizontal_spacing 1 -vertical_spacing 1
+# Power grid on M5 (horizontal) and M6 (vertical), as in the SAED32 kit's own
+# reference flows (references/orca: straps on M5/M6, 3.04-6.08 um wide, pitch up
+# to 30.4 um). A grid on M7/M8 left every M1 rail floating: compile_pg dropped
+# all the stacked vias down to M1. Signals still route on M1-M7.
+# core ring on M5/M6
+create_pg_ring_pattern core_ring -horizontal_layer M5 -vertical_layer M6 \
+  -horizontal_width 4 -vertical_width 4 -horizontal_spacing 1 -vertical_spacing 1
 set_pg_strategy s_ring -core -pattern {{name: core_ring} {nets: {VDD VSS}} {offset: {2 2}}}
 
-# mesh over the core on M7 (horizontal) and M8 (vertical)
+# mesh over the core: M5 horizontal, M6 vertical
 create_pg_mesh_pattern core_mesh -layers { \
-  {{horizontal_layer: M7} {width: 1} {spacing: interleaving} {pitch: 20}} \
-  {{vertical_layer: M8}   {width: 1} {spacing: interleaving} {pitch: 20}} }
+  {{horizontal_layer: M5} {width: 3.04} {spacing: interleaving} {pitch: 30.4}} \
+  {{vertical_layer: M6}   {width: 3.04} {spacing: interleaving} {pitch: 30.4}} }
 set_pg_strategy s_mesh -core -pattern {{name: core_mesh} {nets: {VDD VSS}}} \
   -extension {{stop: outermost_ring}}
 
@@ -66,12 +70,11 @@ set_pg_strategy s_macro -macros $macros -pattern {{name: macro_pat} {nets: {VDD 
 compile_pg -strategies {s_ring s_mesh s_macro}
 
 # pass 2: standard-cell rails on M1, connected by stacked vias to the vertical
-# M8 straps that now exist. Built in one pass with the mesh, the rail-to-strap
-# vias were treated as dangling and removed, leaving every rail floating.
+# M6 straps that now exist
 create_pg_std_cell_conn_pattern rail_pat -layers {M1}
 set_pg_strategy s_rail -core -pattern {{name: rail_pat} {nets: {VDD VSS}}}
 set_pg_strategy_via_rule rail_vias -via_rule { \
-  {{{strategies: s_rail} {layers: M1}} {{existing: strap} {layers: M8}} {via_master: default}} \
+  {{{strategies: s_rail} {layers: M1}} {{existing: strap} {layers: M6}} {via_master: default}} \
   {{intersection: undefined} {via_master: NIL}} }
 compile_pg -strategies {s_rail} -via_rule rail_vias
 
