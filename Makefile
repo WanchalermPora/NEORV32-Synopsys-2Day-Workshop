@@ -29,12 +29,16 @@ SHELL := /bin/bash
 # $(call RUN_TOOL,tool,script,log): run one flow script, exit the tool on any error
 RUN_TOOL = set -o pipefail; $(1) -x "set CONFIG $(CONFIG); set STEP $(2)" -f scripts/run_step.tcl 2>&1 | tee $(3)
 
-.PHONY: help fw sim sim-solution check tcl-check vcs ndm elab synth ppa floorplan pnr finish clean distclean
+.PHONY: help fw fw-prebuilt sim sim-solution check tcl-check vcs ndm elab synth ppa floorplan pnr finish clean distclean
 help:
 	@sed -n '2,22p' Makefile
 
 fw:
 	$(MAKE) -C sw/cfu_test
+
+# refresh the committed firmware image (for servers without a RISC-V GCC)
+fw-prebuilt: fw
+	cp sw/cfu_test/imem.hex sw/cfu_test/imem_prebuilt.hex
 
 sim:
 	scripts/sim/run_ghdl.sh --cfu lab
@@ -54,6 +58,8 @@ check: tcl-check
 	  echo "instructor/ not present: skipping solution simulations"; \
 	fi
 	scripts/sim/run_ghdl.sh --cfu lab --expect-fail
+	@if cmp -s sw/cfu_test/imem.hex sw/cfu_test/imem_prebuilt.hex; then echo "firmware: committed imem_prebuilt.hex matches the build"; \
+	else echo "Warning: sw/cfu_test/imem_prebuilt.hex differs from this build (other compiler version, or main.c changed: then run make fw-prebuilt)"; fi
 
 vcs:
 	scripts/sim/run_vcs.sh --cfu $(CFU)

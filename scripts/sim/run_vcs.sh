@@ -26,8 +26,7 @@ OUT=sim_vcs
 rm -rf "$OUT"; mkdir -p "$OUT/libs/neorv32"
 
 # 1. firmware
-make -C sw/cfu_test --no-print-directory imem.hex
-cp sw/cfu_test/imem.hex "$OUT/imem.hex"
+scripts/sim/get_firmware.sh "$OUT"
 
 # 2. VHDL library mapping: everything goes into 'neorv32'
 cat > "$OUT/synopsys_sim.setup" <<EOF

@@ -34,8 +34,7 @@ OUT=sim_ghdl
 rm -rf "$OUT"; mkdir -p "$OUT"
 
 # 1. firmware -> imem.hex
-make -C sw/cfu_test --no-print-directory imem.hex
-cp sw/cfu_test/imem.hex "$OUT/imem.hex"
+scripts/sim/get_firmware.sh "$OUT"
 
 # 2. RTL file list (+ CFU choice) + SRAM models + testbench
 FILES=()
