@@ -16,10 +16,25 @@ copy_block -from $BLOCK/floorplan -to $BLOCK/placed -force
 open_block $BLOCK/placed
 ws_setup_scenario
 compile_fusion -from initial_place -to final_opto
+
+# ---- standard-cell power rails on M1 (Module 7 built the ring and M5/M6 mesh) --
+# Built now that the cells sit on the rows: compile_pg keeps the stacked vias
+# from a rail up to the vertical M6 straps only where the rail feeds cells.
+foreach {cmd obj} {remove_pg_strategy_via_rules rail_vias remove_pg_strategies s_rail remove_pg_patterns rail_pat} {
+  catch {$cmd $obj}
+}
+create_pg_std_cell_conn_pattern rail_pat -layers {M1}
+set_pg_strategy s_rail -core -pattern {{name: rail_pat} {nets: {VDD VSS}}}
+set_pg_strategy_via_rule rail_vias -via_rule { \
+  {{{strategies: s_rail} {layers: M1}} {{existing: strap} {layers: M6}} {via_master: default}} \
+  {{intersection: undefined} {via_master: NIL}} }
+compile_pg -strategies {s_rail} -via_rule rail_vias
+
 ws_reports placed
-# power connection of the now-placed standard cells: expect 0 floating
-# wires, std cells and hard macros for both VDD and VSS
+# power connection of the placed standard cells: expect 0 floating wires,
+# std cells and hard macros for both VDD and VSS
 redirect -file $REPORT_ROOT/placed/pg_connectivity.rpt {check_pg_connectivity}
+redirect -file $REPORT_ROOT/placed/pg_drc.rpt          {check_pg_drc}
 save_block
 
 # ---- clock tree synthesis + clock optimisation ---------------------------------

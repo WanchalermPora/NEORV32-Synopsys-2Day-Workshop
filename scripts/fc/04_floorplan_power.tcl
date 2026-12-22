@@ -36,7 +36,7 @@ set_fixed_objects $macros
 # create_placement also dropped the standard cells roughly into the core, only
 # to guide the macro placer; they are not on the rows. Unplace them, so that the
 # power-network checks below are not flooded with shorts from cells lying across
-# the rails. Module 8 (compile_fusion) places the cells properly on the rows.
+# the grid. Module 8 (compile_fusion) places the cells properly on the rows.
 set std_cells [get_flat_cells -filter "design_type==lib_cell"]
 set_attribute $std_cells physical_status unplaced
 puts "Unplaced [sizeof_collection $std_cells] standard cells (Module 8 places them on the rows)"
@@ -66,17 +66,15 @@ set_pg_strategy s_mesh -core -pattern {{name: core_mesh} {nets: {VDD VSS}}} \
 create_pg_macro_conn_pattern macro_pat -pin_conn_type scattered_pin -layers {M5 M6}
 set_pg_strategy s_macro -macros $macros -pattern {{name: macro_pat} {nets: {VDD VSS}}}
 
-# pass 1: ring, mesh and SRAM connections (default vias where they cross)
+# ring, mesh and SRAM connections (default vias where they cross)
 compile_pg -strategies {s_ring s_mesh s_macro}
 
-# pass 2: standard-cell rails on M1, connected by stacked vias to the vertical
-# M6 straps that now exist
-create_pg_std_cell_conn_pattern rail_pat -layers {M1}
-set_pg_strategy s_rail -core -pattern {{name: rail_pat} {nets: {VDD VSS}}}
-set_pg_strategy_via_rule rail_vias -via_rule { \
-  {{{strategies: s_rail} {layers: M1}} {{existing: strap} {layers: M6}} {via_master: default}} \
-  {{intersection: undefined} {via_master: NIL}} }
-compile_pg -strategies {s_rail} -via_rule rail_vias
+# The M1 standard-cell rails are NOT built here. compile_pg keeps a rail-to-strap
+# via only where the rail is connected to something: on empty rows (no cells
+# placed yet) it removes every one as "dangling" and the rails float. The rails
+# are therefore built in Module 8, right after placement (05_place_cts_route.tcl).
+# The SAED32 reference flow solves the same problem by filling the rows with
+# filler cells before preroute_standard_cells.
 
 # ---- checks -------------------------------------------------------------------
 file mkdir $REPORT_ROOT/floorplan
