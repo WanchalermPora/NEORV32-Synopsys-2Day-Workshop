@@ -29,7 +29,25 @@ compile_pg -strategies {s_rail}
 #    compile_pg builds these too, but then deletes all of them as "dangling"
 #    (it does so on M8 and M6, with and without cells), so create_pg_vias makes
 #    them explicitly. check_pg_drc below confirms they are clean.
-create_pg_vias -nets {VDD VSS} -from_layers M6 -to_layers M1 -drc no_check
+create_pg_vias -nets {VDD VSS} -from_layers M6 -to_layers M1 -drc no_check -tag rail_stack
+# Each stack has a landing pad on M2-M5 as wide as the 3 um strap. The router did
+# not keep clear of all of them: on the first server runs it left 18 signal-to-
+# VSS shorts on M3/M4 exactly at these stacks, and extra repair passes did not
+# remove them. A routing blockage over every pad makes them hard obstacles.
+set stack_vias [get_vias -quiet -filter "tag==rail_stack"]
+if {[sizeof_collection $stack_vias] == 0} {
+  set stack_vias [get_vias -quiet -filter "net.name==VDD || net.name==VSS"]
+}
+set seen [dict create]
+foreach_in_collection v $stack_vias {
+  lassign [get_attribute $v bbox] ll ur
+  set box [list [list [expr {[lindex $ll 0]-0.05}] [expr {[lindex $ll 1]-0.05}]] \
+                [list [expr {[lindex $ur 0]+0.05}] [expr {[lindex $ur 1]+0.05}]]]
+  if {[dict exists $seen $box]} continue
+  dict set seen $box 1
+  create_routing_blockage -layers {M2 M3 M4 M5} -boundary $box -name_prefix pg_stack
+}
+puts "Routing blockages over [dict size $seen] PG via stacks (M2-M5)"
 # 3. remove the short rail pieces that no strap crosses (beside the SRAMs and
 #    at the core edge): no cell sits on them, they only show up as "floating"
 if {[catch {
