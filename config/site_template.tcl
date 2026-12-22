@@ -28,8 +28,8 @@ set TLUP_MIN     "$SAED32_ROOT/tech/star_rcxt/saed32nm_1p9m_Cmin.tluplus"
 set TLUP_MAP     "$SAED32_ROOT/tech/star_rcxt/saed32nm_tf_itf_tluplus.map"
 
 # ---- standard cells (RVT, typical corner) ---------------------------------------
-# NDM of the RVT standard cells. If your EDK has no NDM, build one with
-# scripts/lm/build_std_ndm.tcl and point this at the result.
+# NDM of the RVT standard cells (frame + timing). Recent EDK releases ship it
+# under lib/stdcell_rvt/ndm/; older ones need it built with Library Manager.
 set STD_NDM      "$SAED32_ROOT/lib/stdcell_rvt/ndm/saed32rvt_c.ndm"
 set STD_GDS      "$SAED32_ROOT/lib/stdcell_rvt/gds/saed32nm_rvt.gds"
 set STD_DB_TT    "$SAED32_ROOT/lib/stdcell_rvt/db_nldm/saed32rvt_tt1p05v25c.db"
@@ -40,6 +40,8 @@ set STD_LEF      "$SAED32_ROOT/lib/stdcell_rvt/lef/saed32nm_rvt_1p9m.lef"
 # names exist in these files:   grep -c "SRAM1RW512x32\|SRAM1RW1024x8" <file>
 set SRAM_LEF     "$SAED32_ROOT/lib/sram/lef/saed32sram.lef"
 set SRAM_DB_TT   "$SAED32_ROOT/lib/sram/db_nldm/saed32sram_tt1p05v25c.db"
+# One file, or a Tcl list of files if your EDK has one GDS per macro:
+#   set SRAM_GDS [list "$SAED32_ROOT/lib/sram/gds/SRAM1RW512x32.gds" "$SAED32_ROOT/lib/sram/gds/SRAM1RW1024x8.gds"]
 set SRAM_GDS     "$SAED32_ROOT/lib/sram/gds/saed32sram.gds"
 # Built by Module 1 (scripts/lm/build_sram_ndm.tcl) - normally leave as is
 set SRAM_NDM     "./work/ndm/saed32_sram.ndm"

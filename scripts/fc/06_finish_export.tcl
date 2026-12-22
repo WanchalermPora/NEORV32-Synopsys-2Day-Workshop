@@ -15,7 +15,9 @@
 # =============================================================================
 
 source ./scripts/fc/00_common.tcl
-ws_require STD_GDS SRAM_GDS GDS_LAYER_MAP
+ws_require STD_GDS GDS_LAYER_MAP
+# SRAM_GDS may list several files (one GDS per macro in some EDK releases)
+foreach g $SRAM_GDS { if {![file exists $g]} { puts "Error: SRAM_GDS file '$g' does not exist (edit config/site.tcl)"; exit 1 } }
 
 open_lib $LIB_NAME
 copy_block -from $BLOCK/routed -to $BLOCK/final -force
@@ -40,7 +42,7 @@ write_parasitics -format spef -output $OUT_DIR/${BLOCK}
 write_sdf $OUT_DIR/${BLOCK}.sdf
 # GDS with the standard-cell and SRAM layouts merged in
 write_gds -design $BLOCK/final -layer_map $GDS_LAYER_MAP -long_names \
-  -merge_files [list $STD_GDS $SRAM_GDS] $OUT_DIR/${BLOCK}.gds
+  -merge_files [concat [list $STD_GDS] $SRAM_GDS] $OUT_DIR/${BLOCK}.gds
 
 save_block
 save_lib
