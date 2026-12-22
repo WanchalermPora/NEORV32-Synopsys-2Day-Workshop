@@ -34,10 +34,9 @@ create_placement -floorplan
 set_fixed_objects $macros
 
 # create_placement also dropped the standard cells roughly into the core, only
-# to guide the macro placer; they are not on the rows. Unplace them before the
-# power network: compile_pg checks every rail and via against cell shapes, and
-# cells lying across the rows make it drop the rail-to-mesh vias, which leaves
-# the M1 rails floating. Module 8 (compile_fusion) places the cells properly.
+# to guide the macro placer; they are not on the rows. Unplace them, so that the
+# power-network checks below are not flooded with shorts from cells lying across
+# the rails. Module 8 (compile_fusion) places the cells properly on the rows.
 set std_cells [get_flat_cells -filter "design_type==lib_cell"]
 set_attribute $std_cells physical_status unplaced
 puts "Unplaced [sizeof_collection $std_cells] standard cells (Module 8 places them on the rows)"
@@ -59,18 +58,22 @@ create_pg_mesh_pattern core_mesh -layers { \
 set_pg_strategy s_mesh -core -pattern {{name: core_mesh} {nets: {VDD VSS}}} \
   -extension {{stop: outermost_ring}}
 
-# standard-cell rails on M1
-create_pg_std_cell_conn_pattern rail_pat -layers {M1}
-set_pg_strategy s_rail -core -pattern {{name: rail_pat} {nets: {VDD VSS}}}
-
 # SRAM power pins to the mesh
 create_pg_macro_conn_pattern macro_pat -pin_conn_type scattered_pin -layers {M5 M6}
 set_pg_strategy s_macro -macros $macros -pattern {{name: macro_pat} {nets: {VDD VSS}}}
 
-# vias at every crossing of orthogonal PG shapes on different layers: this
-# includes the stacked vias from the vertical M8 straps down to the M1 rails
-set_pg_strategy_via_rule pg_vias -via_rule {{intersection: all} {via_master: default}}
-compile_pg -strategies {s_ring s_mesh s_rail s_macro} -via_rule pg_vias
+# pass 1: ring, mesh and SRAM connections (default vias where they cross)
+compile_pg -strategies {s_ring s_mesh s_macro}
+
+# pass 2: standard-cell rails on M1, connected by stacked vias to the vertical
+# M8 straps that now exist. Built in one pass with the mesh, the rail-to-strap
+# vias were treated as dangling and removed, leaving every rail floating.
+create_pg_std_cell_conn_pattern rail_pat -layers {M1}
+set_pg_strategy s_rail -core -pattern {{name: rail_pat} {nets: {VDD VSS}}}
+set_pg_strategy_via_rule rail_vias -via_rule { \
+  {{{strategies: s_rail} {layers: M1}} {{existing: strap} {layers: M8}} {via_master: default}} \
+  {{intersection: undefined} {via_master: NIL}} }
+compile_pg -strategies {s_rail} -via_rule rail_vias
 
 # ---- checks -------------------------------------------------------------------
 file mkdir $REPORT_ROOT/floorplan
