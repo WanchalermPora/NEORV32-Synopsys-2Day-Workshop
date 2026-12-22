@@ -18,21 +18,29 @@ ws_setup_scenario
 compile_fusion -from initial_place -to final_opto
 
 # ---- standard-cell power rails on M1 (Module 7 built the ring and M5/M6 mesh) --
-# Built now that the cells sit on the rows: compile_pg keeps the stacked vias
-# from a rail up to the vertical M6 straps only where the rail feeds cells.
+# 1. the rails: one M1 wire along every row edge (0.06 um, SAED32's rail width)
 foreach {cmd obj} {remove_pg_strategy_via_rules rail_vias remove_pg_strategies s_rail remove_pg_patterns rail_pat} {
   catch {$cmd $obj}
 }
 create_pg_std_cell_conn_pattern rail_pat -layers {M1}
 set_pg_strategy s_rail -core -pattern {{name: rail_pat} {nets: {VDD VSS}}}
-set_pg_strategy_via_rule rail_vias -via_rule { \
-  {{{strategies: s_rail} {layers: M1}} {{existing: strap} {layers: M6}} {via_master: default}} \
-  {{intersection: undefined} {via_master: NIL}} }
-compile_pg -strategies {s_rail} -via_rule rail_vias
+compile_pg -strategies {s_rail}
+# 2. the via stacks from each vertical M6 strap down to every rail it crosses.
+#    compile_pg builds these too, but then deletes all of them as "dangling"
+#    (it does so on M8 and M6, with and without cells), so create_pg_vias makes
+#    them explicitly. check_pg_drc below confirms they are clean.
+create_pg_vias -nets {VDD VSS} -from_layers M6 -to_layers M1 -drc no_check
+# 3. remove the short rail pieces that no strap crosses (beside the SRAMs and
+#    at the core edge): no cell sits on them, they only show up as "floating"
+if {[catch {
+  set stubs [filter_collection [check_pg_connectivity -nets {VDD VSS}] "object_class==shape"]
+  puts "Removing [sizeof_collection $stubs] unconnected rail pieces"
+  if {[sizeof_collection $stubs] > 0} { remove_objects $stubs }
+} msg]} { puts "Note: rail pieces not removed ($msg); they are harmless" }
 
 ws_reports placed
 # power connection of the placed standard cells: expect 0 floating wires,
-# std cells and hard macros for both VDD and VSS
+# std cells and hard macros for both VDD and VSS, and no PG DRC errors
 redirect -file $REPORT_ROOT/placed/pg_connectivity.rpt {check_pg_connectivity}
 redirect -file $REPORT_ROOT/placed/pg_drc.rpt          {check_pg_drc}
 save_block
