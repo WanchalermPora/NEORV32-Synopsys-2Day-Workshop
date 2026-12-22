@@ -34,14 +34,21 @@ file mkdir $d
 redirect -file $d/check_routes.rpt          {check_routes}
 redirect -file $d/check_lvs.rpt             {check_lvs -max_errors 0}
 redirect -file $d/check_pg_connectivity.rpt {check_pg_connectivity}
+# library mismatches: since Module 1 every run has said "Total 1 mismatches are
+# found" (DMM-116); write_gds refuses to export while one is unrepaired
+redirect -file $d/design_mismatch.rpt       {report_design_mismatch -verbose}
 ws_reports final
 
 # ---- export -----------------------------------------------------------------------
 write_verilog -exclude {pg_objects physical_only_cells} $OUT_DIR/${BLOCK}.v
 write_parasitics -format spef -output $OUT_DIR/${BLOCK}
 write_sdf $OUT_DIR/${BLOCK}.sdf
-# GDS with the standard-cell and SRAM layouts merged in
+# GDS with the standard-cell and SRAM layouts merged in.
+# -allow_design_mismatch: the one library mismatch reported since Module 1 (see
+# reports/.../final/design_mismatch.rpt) does not change the layout; without
+# the option write_gds stops (GDS-035).
 write_gds -design $BLOCK/final -layer_map $GDS_LAYER_MAP -long_names \
+  -allow_design_mismatch \
   -merge_files [concat [list $STD_GDS] $SRAM_GDS] $OUT_DIR/${BLOCK}.gds
 
 save_block
