@@ -17,6 +17,9 @@ open_block $BLOCK/placed
 ws_setup_scenario
 compile_fusion -from initial_place -to final_opto
 ws_reports placed
+# power connection of the now-placed standard cells: expect 0 floating
+# wires, std cells and hard macros for both VDD and VSS
+redirect -file $REPORT_ROOT/placed/pg_connectivity.rpt {check_pg_connectivity}
 save_block
 
 # ---- clock tree synthesis + clock optimisation ---------------------------------
