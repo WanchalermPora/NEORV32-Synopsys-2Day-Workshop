@@ -61,7 +61,12 @@ open_block $BLOCK/routed
 ws_setup_scenario
 route_auto
 route_opt
+# the first detailed route leaves a few dozen DRCs (on the first server run:
+# 39, some of them signal wires touching the VSS via stacks); more search-and-
+# repair iterations clean them up
+route_detail -incremental true -max_number_iterations 20
 ws_reports routed
+redirect -file $REPORT_ROOT/routed/check_routes.rpt {check_routes}
 save_block
 save_lib
 puts "\[OK\] routed: $BLOCK/routed"

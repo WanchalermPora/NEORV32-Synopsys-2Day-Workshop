@@ -17,6 +17,9 @@ ws_setup_scenario
 # ---- routing layers: M1-M7 for signals (the power grid uses M5/M6 too) ------------
 set_attribute [get_layers {M1 M3 M5 M7 M9}] routing_direction horizontal
 set_attribute [get_layers {M2 M4 M6 M8}]    routing_direction vertical
+# the top redistribution layer has no preferred direction in the tech file; give
+# it one, or every later step reports a mismatch (DMM-116) and write_gds refuses
+catch {set_attribute [get_layers MRDL] routing_direction vertical}
 set_ignored_layers -max_routing_layer M7
 
 # ---- die and core: square, 50 % utilisation, 10 um ring space ---------------
