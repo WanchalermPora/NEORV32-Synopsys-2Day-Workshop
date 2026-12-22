@@ -21,8 +21,10 @@ use neorv32.neorv32_package.all;
 entity neorv32_asic_top is
   generic (
     CLOCK_FREQUENCY : natural              := 50_000_000; -- must match the SDC clock
-    RISCV_ISA_E     : boolean              := false;      -- Config C: 16-register RV32E
-    CPU_FAST_MUL_EN : boolean              := false;      -- Config B: single-cycle-array multiplier
+    -- on/off switches are 0/1 integers, not booleans: synthesis tools set
+    -- top-level generics from the command line, and integers work everywhere
+    RISCV_ISA_E     : natural range 0 to 1 := 0;          -- Config C: 1 = 16-register RV32E
+    CPU_FAST_MUL_EN : natural range 0 to 1 := 0;          -- Config B: 1 = single-cycle-array multiplier
     CPU_RF_ARCH_SEL : natural range 0 to 3 := 0           -- Config D: 3 = latch-based register file
   );
   port (
@@ -50,11 +52,11 @@ begin
     BOOT_MODE_SELECT  => 1,           -- boot from BOOT_ADDR_CUSTOM ...
     BOOT_ADDR_CUSTOM  => x"00000000", -- ... = start of IMEM (no boot ROM)
     RISCV_ISA_C       => true,
-    RISCV_ISA_E       => RISCV_ISA_E,
+    RISCV_ISA_E       => (RISCV_ISA_E = 1),
     RISCV_ISA_M       => true,
     RISCV_ISA_Zicntr  => true,
     RISCV_ISA_Xcfu    => true,
-    CPU_FAST_MUL_EN   => CPU_FAST_MUL_EN,
+    CPU_FAST_MUL_EN   => (CPU_FAST_MUL_EN = 1),
     CPU_RF_ARCH_SEL   => CPU_RF_ARCH_SEL,
     IMEM_EN           => true,
     IMEM_BASE         => x"00000000",

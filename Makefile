@@ -48,7 +48,7 @@ tcl-check:
 check: tcl-check
 	@if [ -f instructor/solutions/rtl/neorv32_cpu_alu_cfu.vhd ]; then \
 	  scripts/sim/run_ghdl.sh --cfu solution && \
-	  scripts/sim/run_ghdl.sh --cfu solution -gCPU_FAST_MUL_EN=true && \
+	  scripts/sim/run_ghdl.sh --cfu solution -gCPU_FAST_MUL_EN=1 && \
 	  scripts/sim/run_ghdl.sh --cfu solution -gCPU_RF_ARCH_SEL=3; \
 	else \
 	  echo "instructor/ not present: skipping solution simulations"; \

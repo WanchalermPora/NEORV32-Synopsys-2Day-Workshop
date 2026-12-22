@@ -78,13 +78,15 @@ Read alongside the schematic:
 | Config | Change against A | Generic |
 |---|---|---|
 | A | baseline: serial multiplier, flip-flop register file, RV32I | none |
-| B | single-cycle-array multiplier | `CPU_FAST_MUL_EN=true` |
-| C | 16-register RV32E | `RISCV_ISA_E=true` |
+| B | single-cycle-array multiplier | `CPU_FAST_MUL_EN=1` |
+| C | 16-register RV32E | `RISCV_ISA_E=1` |
 | D | latch-based register file | `CPU_RF_ARCH_SEL=3` |
 
 ```bash
 make synth CONFIG=A
-for c in B C D; do make elab CONFIG=$c && make synth CONFIG=$c; done
+make elab CONFIG=B && make synth CONFIG=B
+make elab CONFIG=C && make synth CONFIG=C
+make elab CONFIG=D && make synth CONFIG=D
 make ppa
 ```
 

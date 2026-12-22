@@ -16,8 +16,10 @@ if {![file exists $LIB_NAME]} {
   open_lib $LIB_NAME
 }
 # elaborate always creates a block named after the top; clear leftovers
-foreach b [list $BLOCK/elaborated $DESIGN_NAME] {
-  ws_remove_block $b
+ws_remove_block $BLOCK/elaborated
+foreach_in_collection b [ws_blocks ${DESIGN_NAME}*] {
+  # unlabelled blocks (no "/") are leftovers of earlier elaborate runs
+  if {![string match */* [get_object_name $b]]} { remove_blocks -force $b }
 }
 
 # ---- analyse: all NEORV32 files belong to the VHDL library 'neorv32' --------
@@ -33,7 +35,13 @@ if {$CONFIG_PARAMS eq ""} {
 } else {
   elaborate $DESIGN_NAME -hdl_library neorv32 -parameters $CONFIG_PARAMS
 }
-set_top_module $DESIGN_NAME
+# With generics, elaborate names the design after them, e.g.
+# neorv32_asic_top_CPU_RF_ARCH_SEL3, so take the name from the current block.
+set elab_name [get_object_name [current_block]]
+regsub {^.*:} $elab_name {} elab_name
+regsub {\.design$} $elab_name {} elab_name
+puts "Elaborated design: $elab_name"
+set_top_module $elab_name
 
 # ---- quick health checks ----------------------------------------------------
 redirect -file $REPORT_ROOT/elab_link.rpt {link_block}
@@ -44,8 +52,8 @@ foreach_in_collection m $macros { puts "  [get_object_name $m] : [get_attribute 
 # keep one elaborated block per configuration
 save_block -as $BLOCK/elaborated
 # the working block named after the top is no longer needed
-close_blocks -force $DESIGN_NAME
-ws_remove_block $DESIGN_NAME
+close_blocks -force $elab_name
+ws_remove_block $elab_name
 save_lib
 puts "\[OK\] elaborated: $BLOCK/elaborated"
 exit

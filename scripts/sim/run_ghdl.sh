@@ -8,7 +8,7 @@
 #   --expect-fail    succeed only if the testbench reports FAIL (CI check that the
 #                    unfinished skeleton is caught by the test)
 #   --wave           also write sim_ghdl/wave.ghw (open with GTKWave)
-#   -g<NAME>=<VAL>   testbench generic, e.g. -gCPU_FAST_MUL_EN=true -gCPU_RF_ARCH_SEL=3
+#   -g<NAME>=<VAL>   testbench generic, e.g. -gCPU_FAST_MUL_EN=1 -gCPU_RF_ARCH_SEL=3
 # Needs: ghdl (>= 3.0), make, python3, a RISC-V GCC (see sw/cfu_test/Makefile)
 # Run from the repository root.
 # =============================================================================

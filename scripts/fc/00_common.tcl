@@ -27,9 +27,9 @@ switch -- $CONFIG {
   A { set CONFIG_DESC "baseline: RV32IMC, serial multiplier, flip-flop register file"
       set CONFIG_PARAMS "" }
   B { set CONFIG_DESC "A + single-cycle-array multiplier (CPU_FAST_MUL_EN)"
-      set CONFIG_PARAMS "CPU_FAST_MUL_EN=true" }
+      set CONFIG_PARAMS "CPU_FAST_MUL_EN=1" }
   C { set CONFIG_DESC "A + 16-register RV32E (RISCV_ISA_E)"
-      set CONFIG_PARAMS "RISCV_ISA_E=true" }
+      set CONFIG_PARAMS "RISCV_ISA_E=1" }
   D { set CONFIG_DESC "A + latch-based register file (CPU_RF_ARCH_SEL=3)"
       set CONFIG_PARAMS "CPU_RF_ARCH_SEL=3" }
   default { puts "Error: CONFIG must be A, B, C or D (got '$CONFIG')"; exit 1 }

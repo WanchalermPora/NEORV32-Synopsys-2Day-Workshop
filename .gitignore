@@ -40,4 +40,6 @@ sw/cfu_test/imem.hex
 .idea/
 dist/
 
+# private instructor repository, cloned inside this one (must never be committed here)
+instructor/
 NEORV32-Synopsys-2Day-Workshop_instructor/

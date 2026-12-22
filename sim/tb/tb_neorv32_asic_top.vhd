@@ -22,7 +22,7 @@ entity tb_neorv32_asic_top is
     TIMEOUT_CYCLES  : natural := 1_000_000;
     REQUIRE_STRETCH : boolean := false;
     -- Module 3 configuration under test (RV32E cannot run the RV32I firmware) --
-    CPU_FAST_MUL_EN : boolean := false;
+    CPU_FAST_MUL_EN : natural := 0;     -- 1 = fast multiplier (config B)
     CPU_RF_ARCH_SEL : natural := 0
   );
 end entity;
