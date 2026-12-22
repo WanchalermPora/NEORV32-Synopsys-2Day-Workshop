@@ -46,19 +46,22 @@ if {[sizeof_collection [get_nets -quiet VDD]] == 0} { create_net -power VDD }
 if {[sizeof_collection [get_nets -quiet VSS]] == 0} { create_net -ground VSS }
 connect_pg_net -automatic
 
-# Power grid on M5 (horizontal) and M6 (vertical), as in the SAED32 kit's own
-# reference flows (references/orca: straps on M5/M6, 3.04-6.08 um wide, pitch up
-# to 30.4 um). A grid on M7/M8 left every M1 rail floating: compile_pg dropped
-# all the stacked vias down to M1. Signals still route on M1-M7.
+# Power grid: a ring on M5 (horizontal) / M6 (vertical) around the core, and
+# vertical M6 straps across it, as in the SAED32 kit's reference flows
+# (references/orca: straps on M5/M6, 3.04-6.08 um wide, pitch up to 30.4 um).
+# No horizontal M5 straps inside the core: the via stacks that join the M6
+# straps to the M1 rails (Module 8) pass through M5, and wherever an M5 strap
+# lay across them they shorted to it (25,000 PG DRC errors). The M1 rails are
+# the horizontal part of the grid. A grid on M7/M8 did not work at all: every
+# stacked via down to M1 was dropped. Signals still route on M1-M7.
 # core ring on M5/M6
 create_pg_ring_pattern core_ring -horizontal_layer M5 -vertical_layer M6 \
   -horizontal_width 4 -vertical_width 4 -horizontal_spacing 1 -vertical_spacing 1
 set_pg_strategy s_ring -core -pattern {{name: core_ring} {nets: {VDD VSS}} {offset: {2 2}}}
 
-# mesh over the core: M5 horizontal, M6 vertical
+# vertical M6 straps over the core, VDD and VSS alternating, every 15.2 um
 create_pg_mesh_pattern core_mesh -layers { \
-  {{horizontal_layer: M5} {width: 3.04} {spacing: interleaving} {pitch: 30.4}} \
-  {{vertical_layer: M6}   {width: 3.04} {spacing: interleaving} {pitch: 30.4}} }
+  {{vertical_layer: M6} {width: 3.04} {spacing: interleaving} {pitch: 30.4}} }
 set_pg_strategy s_mesh -core -pattern {{name: core_mesh} {nets: {VDD VSS}}} \
   -extension {{stop: outermost_ring}}
 
