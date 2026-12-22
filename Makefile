@@ -87,4 +87,4 @@ clean:
 	$(MAKE) -C sw/cfu_test clean
 
 distclean: clean
-	rm -rf work outputs reports
+	rm -rf work outputs reports HDL_LIBRARIES

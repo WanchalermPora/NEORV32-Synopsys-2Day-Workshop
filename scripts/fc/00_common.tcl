@@ -51,6 +51,19 @@ proc ws_require {args} {
   if {$missing} { exit 1 }
 }
 
+# ---- blocks in the design library -------------------------------------------------
+# get_blocks alone only sees OPEN blocks; -all also finds blocks that are saved in
+# the library but closed (e.g. one made by an earlier make step).
+proc ws_blocks {pattern} {
+  if {[catch {get_blocks -quiet -all $pattern} c]} { set c [get_blocks -quiet $pattern] }
+  return $c
+}
+proc ws_block_exists {pattern} { expr {[sizeof_collection [ws_blocks $pattern]] > 0} }
+proc ws_remove_block {pattern} {
+  set c [ws_blocks $pattern]
+  if {[sizeof_collection $c] > 0} { remove_blocks -force $c }
+}
+
 # ---- RTL file list: one source of truth for FC, VCS and GHDL ----------------------
 proc ws_read_filelist {fl} {
   global WS_ROOT

@@ -17,11 +17,11 @@ if {![file exists $LIB_NAME]} {
 }
 # elaborate always creates a block named after the top; clear leftovers
 foreach b [list $BLOCK/elaborated $DESIGN_NAME] {
-  if {[sizeof_collection [get_blocks -quiet $b]] > 0} { remove_blocks -force $b }
+  ws_remove_block $b
 }
 
 # ---- analyse: all NEORV32 files belong to the VHDL library 'neorv32' --------
-set_app_var hdlin_vhdl_std 2008
+# VHDL-2008 is accepted by default (no hdlin variable needed in Fusion Compiler)
 set rtl [ws_read_filelist filelists/rtl_asic.f]
 puts "Analysing [llength $rtl] VHDL files into library neorv32"
 # In Fusion Compiler -hdl_library is the VHDL library; -library would be the .nlib
@@ -43,8 +43,9 @@ foreach_in_collection m $macros { puts "  [get_object_name $m] : [get_attribute 
 
 # keep one elaborated block per configuration
 save_block -as $BLOCK/elaborated
+# the working block named after the top is no longer needed
 close_blocks -force $DESIGN_NAME
-remove_blocks -force $DESIGN_NAME
+ws_remove_block $DESIGN_NAME
 save_lib
 puts "\[OK\] elaborated: $BLOCK/elaborated"
 exit

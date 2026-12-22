@@ -11,7 +11,7 @@
 source ./scripts/fc/00_common.tcl
 
 open_lib $LIB_NAME
-if {[sizeof_collection [get_blocks -quiet $BLOCK/elaborated]] == 0} {
+if {![ws_block_exists $BLOCK/elaborated]} {
   puts "Error: $BLOCK/elaborated not found - run 02_elaborate.tcl with CONFIG=$CONFIG first"
   exit 1
 }

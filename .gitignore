@@ -5,6 +5,8 @@ config/site.tcl
 work/
 outputs/
 reports/
+# Fusion Compiler: analysed VHDL (created in the run directory)
+HDL_LIBRARIES/
 logs/
 *.nlib/
 *.ndm/
