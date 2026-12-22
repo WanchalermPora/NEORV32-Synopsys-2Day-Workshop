@@ -43,3 +43,11 @@ dist/
 # private instructor repository, cloned inside this one (must never be committed here)
 instructor/
 NEORV32-Synopsys-2Day-Workshop_instructor/
+
+# Synopsys tool clutter written to the run directory
+*.svf
+*.ems
+fc_command.log
+fc_output.txt
+lm_command.log
+lm_output.txt
