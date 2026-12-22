@@ -50,7 +50,7 @@ The SRAM macros replace NEORV32's inferred memories through its swappable-memory
 |---|---|
 | `config/` | `site_template.tcl`: EDK paths (copy to `site.tcl`, never commit it) |
 | `constraints/` | `neorv32_asic_top.sdc` |
-| `docs/` | lab manual, lab slides (PDF) |
+| `docs/` | lab manual, lecture slides (PDF, no speaker notes) |
 | `filelists/` | `rtl_asic.f`: one RTL list for Fusion Compiler, VCS and GHDL |
 | `rtl/top/` | ASIC top level |
 | `rtl/asic/` | SAED32 SRAM replacements for IMEM and DMEM |

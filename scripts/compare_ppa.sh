@@ -14,12 +14,15 @@ for c in "$@"; do
   d="reports/config_$c/synthesis"
   echo "================ configuration $c ================"
   if [ ! -d "$d" ]; then echo "  (no reports - run 02_elaborate + 03_synthesis with CONFIG=$c)"; continue; fi
-  echo "-- area"
-  grep -iE "total cell area|cell area|^ *neorv32_asic_top " "$d/area.rpt" | head -5
+  echo "-- area (Total line: combinational, sequential, black boxes = the 5 SRAMs)"
+  grep -iE "^total cell area|^Total " "$d/area.rpt" | head -3
   echo "-- largest blocks (register file, multiplier, CFU)"
   grep -iE "regfile|muldiv|cfu" "$d/area.rpt" | head -6
-  echo "-- timing"
-  grep -iE "wns|tns|slack \(|critical path length" "$d/qor.rpt" "$d/timing_setup.rpt" | head -6
-  echo "-- power"
-  grep -iE "total power|total *[0-9]" "$d/power.rpt" | head -3
+  echo "-- timing (WNS/TNS for setup and hold)"
+  grep -E "^Design .*\((Setup|Hold)\)" "$d/qor.rpt"
+  echo "-- worst register-to-register path (the CPU's own critical path)"
+  grep -m3 -E "Startpoint|Endpoint|slack \(" "$d/timing_setup_reg2reg.rpt" 2>/dev/null \
+    || echo "  (timing_setup_reg2reg.rpt missing: re-run synthesis)"
+  echo "-- power (internal, switching, leakage, total)"
+  grep -E "^Total " "$d/power.rpt" | head -2
 done
