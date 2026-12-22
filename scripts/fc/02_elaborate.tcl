@@ -1,7 +1,7 @@
 # =============================================================================
 # NEORV32 Workshop - Module 1: create the design library and elaborate the RTL
 # -----------------------------------------------------------------------------
-#   fc_shell -f scripts/fc/02_elaborate.tcl -x "set CONFIG A" | tee logs/elab_A.log
+#   make elab CONFIG=A     (runs it through scripts/run_step.tcl)
 # Output: block ${DESIGN_NAME}_<CONFIG>/elaborated in work/neorv32_asic_top.nlib
 # =============================================================================
 
@@ -24,13 +24,14 @@ foreach b [list $BLOCK/elaborated $DESIGN_NAME] {
 set_app_var hdlin_vhdl_std 2008
 set rtl [ws_read_filelist filelists/rtl_asic.f]
 puts "Analysing [llength $rtl] VHDL files into library neorv32"
-analyze -format vhdl -library neorv32 $rtl
+# In Fusion Compiler -hdl_library is the VHDL library; -library would be the .nlib
+analyze -format vhdl -hdl_library neorv32 $rtl
 
 # ---- elaborate with this configuration's generics ---------------------------
 if {$CONFIG_PARAMS eq ""} {
-  elaborate $DESIGN_NAME -library neorv32
+  elaborate $DESIGN_NAME -hdl_library neorv32
 } else {
-  elaborate $DESIGN_NAME -library neorv32 -parameters $CONFIG_PARAMS
+  elaborate $DESIGN_NAME -hdl_library neorv32 -parameters $CONFIG_PARAMS
 }
 set_top_module $DESIGN_NAME
 

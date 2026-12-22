@@ -5,7 +5,7 @@
 # * defines the run configuration (CONFIG = A|B|C|D) and its generics
 # * defines helpers: ws_read_filelist, ws_setup_scenario, ws_reports
 # Run all fc_shell scripts from the repository root, e.g.
-#     fc_shell -f scripts/fc/02_elaborate.tcl -x "set CONFIG B"
+#     make elab CONFIG=B     (runs it through scripts/run_step.tcl)
 # =============================================================================
 
 set WS_ROOT [pwd]

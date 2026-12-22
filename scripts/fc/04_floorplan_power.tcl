@@ -1,7 +1,7 @@
 # =============================================================================
 # NEORV32 Workshop - Module 7: floorplan, macro placement, power network
 # -----------------------------------------------------------------------------
-#   fc_shell -f scripts/fc/04_floorplan_power.tcl -x "set CONFIG A"
+#   make floorplan CONFIG=A     (runs it through scripts/run_step.tcl)
 # Input : block <BLOCK>/synthesized
 # Output: block <BLOCK>/floorplan, reports/config_<CONFIG>/floorplan/*.rpt
 # Day 2 normally runs configuration A only.

@@ -24,6 +24,11 @@ CFU    ?= lab
 FC_SHELL ?= fc_shell
 LM_SHELL ?= lm_shell
 
+# bash + pipefail: a failing tool stops make even though its output goes through tee
+SHELL := /bin/bash
+# $(call RUN_TOOL,tool,script,log): run one flow script, exit the tool on any error
+RUN_TOOL = set -o pipefail; $(1) -x "set CONFIG $(CONFIG); set STEP $(2)" -f scripts/run_step.tcl 2>&1 | tee $(3)
+
 .PHONY: help fw sim sim-solution check tcl-check vcs ndm elab synth ppa floorplan pnr finish clean distclean
 help:
 	@sed -n '2,22p' Makefile
@@ -38,7 +43,7 @@ sim-solution:
 	scripts/sim/run_ghdl.sh --cfu solution
 
 tcl-check:
-	tclsh scripts/check_tcl_syntax.tcl scripts/fc/*.tcl scripts/lm/*.tcl config/site_template.tcl constraints/*.sdc
+	tclsh scripts/check_tcl_syntax.tcl scripts/run_step.tcl scripts/fc/*.tcl scripts/lm/*.tcl config/site_template.tcl constraints/*.sdc
 
 check: tcl-check
 	@if [ -f instructor/solutions/rtl/neorv32_cpu_alu_cfu.vhd ]; then \
@@ -57,25 +62,25 @@ logs:
 	mkdir -p logs
 
 ndm: | logs
-	$(LM_SHELL) -f scripts/lm/build_sram_ndm.tcl 2>&1 | tee logs/ndm.log
+	$(call RUN_TOOL,$(LM_SHELL),scripts/lm/build_sram_ndm.tcl,logs/ndm.log)
 
 elab: | logs
-	$(FC_SHELL) -x "set CONFIG $(CONFIG)" -f scripts/fc/02_elaborate.tcl 2>&1 | tee logs/elab_$(CONFIG).log
+	$(call RUN_TOOL,$(FC_SHELL),scripts/fc/02_elaborate.tcl,logs/elab_$(CONFIG).log)
 
 synth: | logs
-	$(FC_SHELL) -x "set CONFIG $(CONFIG)" -f scripts/fc/03_synthesis.tcl 2>&1 | tee logs/synth_$(CONFIG).log
+	$(call RUN_TOOL,$(FC_SHELL),scripts/fc/03_synthesis.tcl,logs/synth_$(CONFIG).log)
 
 ppa:
 	scripts/compare_ppa.sh A B C D
 
 floorplan: | logs
-	$(FC_SHELL) -x "set CONFIG $(CONFIG)" -f scripts/fc/04_floorplan_power.tcl 2>&1 | tee logs/floorplan_$(CONFIG).log
+	$(call RUN_TOOL,$(FC_SHELL),scripts/fc/04_floorplan_power.tcl,logs/floorplan_$(CONFIG).log)
 
 pnr: | logs
-	$(FC_SHELL) -x "set CONFIG $(CONFIG)" -f scripts/fc/05_place_cts_route.tcl 2>&1 | tee logs/pnr_$(CONFIG).log
+	$(call RUN_TOOL,$(FC_SHELL),scripts/fc/05_place_cts_route.tcl,logs/pnr_$(CONFIG).log)
 
 finish: | logs
-	$(FC_SHELL) -x "set CONFIG $(CONFIG)" -f scripts/fc/06_finish_export.tcl 2>&1 | tee logs/finish_$(CONFIG).log
+	$(call RUN_TOOL,$(FC_SHELL),scripts/fc/06_finish_export.tcl,logs/finish_$(CONFIG).log)
 
 clean:
 	rm -rf sim_ghdl sim_vcs logs

@@ -1,7 +1,7 @@
 # =============================================================================
 # NEORV32 Workshop - Module 8: fillers, design checks, export
 # -----------------------------------------------------------------------------
-#   fc_shell -f scripts/fc/06_finish_export.tcl -x "set CONFIG A"
+#   make finish CONFIG=A     (runs it through scripts/run_step.tcl)
 # Input : block <BLOCK>/routed
 # Output: block <BLOCK>/final, outputs/<BLOCK>.{v,spef,sdf,gds},
 #         reports/config_<CONFIG>/final/*.rpt

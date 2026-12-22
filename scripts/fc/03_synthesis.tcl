@@ -1,7 +1,7 @@
 # =============================================================================
 # NEORV32 Workshop - Module 3: logic synthesis of one configuration
 # -----------------------------------------------------------------------------
-#   fc_shell -f scripts/fc/03_synthesis.tcl -x "set CONFIG B" | tee logs/synth_B.log
+#   make synth CONFIG=B     (runs it through scripts/run_step.tcl)
 # Input : block <BLOCK>/elaborated   (run 02_elaborate.tcl with the same CONFIG)
 # Output: block <BLOCK>/synthesized, reports/config_<CONFIG>/synthesis/*.rpt,
 #         outputs/<BLOCK>_syn.v

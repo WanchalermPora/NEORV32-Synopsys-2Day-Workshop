@@ -1,7 +1,7 @@
 # =============================================================================
 # NEORV32 Workshop - Module 1: build the SRAM macro NDM library (lm_shell)
 # -----------------------------------------------------------------------------
-#   lm_shell -f scripts/lm/build_sram_ndm.tcl | tee logs/build_sram_ndm.log
+#   make ndm     (runs it through scripts/run_step.tcl)
 # Combines the SAED32 SRAM physical view (LEF) and timing view (.db, TT corner)
 # into work/ndm/saed32_sram.ndm, the reference library fc_shell links against.
 # Built in Module 1 because elaboration (Module 1) already needs the macros.

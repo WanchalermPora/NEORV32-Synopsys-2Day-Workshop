@@ -1,7 +1,7 @@
 # =============================================================================
 # NEORV32 Workshop - Module 8: placement, clock tree, routing
 # -----------------------------------------------------------------------------
-#   fc_shell -f scripts/fc/05_place_cts_route.tcl -x "set CONFIG A"
+#   make pnr CONFIG=A     (runs it through scripts/run_step.tcl)
 # Input : block <BLOCK>/floorplan
 # Output: blocks <BLOCK>/placed, <BLOCK>/cts, <BLOCK>/routed (checkpoints:
 #         if one step fails in class, start the next from the saved block)
