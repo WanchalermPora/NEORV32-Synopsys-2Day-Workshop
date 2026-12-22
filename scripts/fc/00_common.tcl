@@ -108,6 +108,9 @@ proc ws_reports {stage} {
   redirect -file $d/qor.rpt          {report_qor -summary}
   redirect -file $d/timing_setup.rpt {report_timing -delay_type max -max_paths 10 -nosplit}
   redirect -file $d/timing_hold.rpt  {report_timing -delay_type min -max_paths 10 -nosplit}
+  # data paths only (D pins of registers): the reset paths above (recovery checks)
+  # can fill the whole top-10 and hide the real critical path of the CPU
+  redirect -file $d/timing_setup_data.rpt {report_timing -delay_type max -max_paths 10 -nosplit -to [all_registers -data_pins]}
   redirect -file $d/area.rpt         {report_area -hierarchy -nosplit}
   redirect -file $d/power.rpt        {report_power}
   puts "Reports written to $d"
