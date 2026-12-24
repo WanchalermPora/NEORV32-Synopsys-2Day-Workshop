@@ -5,6 +5,9 @@
 # Input : block <BLOCK>/floorplan
 # Output: blocks <BLOCK>/placed, <BLOCK>/cts, <BLOCK>/routed (checkpoints:
 #         if one step fails in class, start the next from the saved block)
+#
+# About 3 minutes on the training server with 2 cores. Each of the three
+# parts copies the previous block, works on the copy and saves it.
 # =============================================================================
 
 source ./scripts/fc/00_common.tcl
@@ -15,10 +18,15 @@ open_lib $LIB_NAME
 copy_block -from $BLOCK/floorplan -to $BLOCK/placed -force
 open_block $BLOCK/placed
 ws_setup_scenario
+# Continues the compile_fusion flow where synthesis stopped: place the cells
+# on the rows, legalise (no overlaps), then optimise timing with real wire
+# lengths. Most of the run time is here.
 compile_fusion -from initial_place -to final_opto
 
 # ---- standard-cell power rails on M1 (Module 7 built the ring and M5/M6 mesh) --
 # 1. the rails: one M1 wire along every row edge (0.06 um, SAED32's rail width)
+# The loop removes rail settings left by an earlier run of this script, so a
+# rerun starts clean (catch: nothing to remove on the first run).
 foreach {cmd obj} {remove_pg_strategy_via_rules rail_vias remove_pg_strategies s_rail remove_pg_patterns rail_pat} {
   catch {$cmd $obj}
 }
@@ -35,14 +43,19 @@ compile_pg -strategies {s_rail}
 # per layer removed the shorts but broke two rules: the tiny M2-M5 pads were
 # below the minimum metal area, and a via into the wide M6 strap needs at least
 # two cuts. A 2x1 array is still small and meets both.
+# One rule per via layer: r12 = M1-M2 vias, r23 = M2-M3, ... r56 = M5-M6.
 foreach {rule code} {r12 VIA12SQ_C r23 VIA23SQ_C r34 VIA34SQ_C r45 VIA45SQ_C r56 VIA56SQ_C} {
   catch {remove_pg_via_master_rules $rule}
   set_pg_via_master_rule $rule -contact_code $code -via_array_dimension {2 1}
 }
+# -drc no_check: build every stack; check_pg_drc below checks the result
 create_pg_vias -nets {VDD VSS} -from_layers M6 -to_layers M1 -drc no_check \
   -via_masters {r12 r23 r34 r45 r56}
 # 3. remove the short rail pieces that no strap crosses (beside the SRAMs and
 #    at the core edge): no cell sits on them, they only show up as "floating"
+# check_pg_connectivity returns the floating objects; the filter keeps only
+# wire shapes. Wrapped in catch: if a tool release returns something else,
+# the pieces stay, and they are harmless.
 if {[catch {
   set stubs [filter_collection [check_pg_connectivity -nets {VDD VSS}] "object_class==shape"]
   puts "Removing [sizeof_collection $stubs] unconnected rail pieces"
@@ -60,8 +73,12 @@ save_block
 copy_block -from $BLOCK/placed -to $BLOCK/cts -force
 open_block $BLOCK/cts
 ws_setup_scenario
+# clock_opt builds buffered clock trees from clk_i to every flip-flop and every
+# SRAM CE pin, balances their latency, then re-optimises timing (setup and
+# hold) with the real, propagated clock instead of the ideal one.
 clock_opt
 file mkdir $REPORT_ROOT/cts
+# sinks, levels, latency, skew (golden: 2,427 sinks, 7 levels, 0.18 ns skew)
 redirect -file $REPORT_ROOT/cts/clock_qor.rpt {report_clock_qor}
 ws_reports cts
 save_block
@@ -70,6 +87,8 @@ save_block
 copy_block -from $BLOCK/cts -to $BLOCK/routed -force
 open_block $BLOCK/routed
 ws_setup_scenario
+# route_auto: global routing, track assignment and detailed routing of every
+# signal and clock net. route_opt: fixes timing with the real wire parasitics.
 route_auto
 route_opt
 # the first detailed route leaves a few dozen DRCs (on the first server run:
@@ -77,8 +96,10 @@ route_opt
 # repair iterations clean them up
 route_detail -incremental true -max_number_iterations 20
 ws_reports routed
+# router DRCs, opens, shorts (golden: 0 opens, 23 off-grid DRCs on M3 and below)
 redirect -file $REPORT_ROOT/routed/check_routes.rpt {check_routes}
 save_block
 save_lib
+# the line students look for at the end of logs/pnr_<CONFIG>.log
 puts "\[OK\] routed: $BLOCK/routed"
 exit

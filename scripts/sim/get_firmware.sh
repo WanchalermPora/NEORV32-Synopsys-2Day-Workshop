@@ -10,7 +10,10 @@
 # Refresh the copy after changing main.c:  make fw-prebuilt
 # =============================================================================
 set -euo pipefail
+# $1 = the simulation folder that will hold imem.hex (sim_ghdl or sim_vcs)
 OUT="$1"
+# compiler name prefix: from RISCV_PREFIX if set (e.g. riscv-none-elf- for the
+# xPack toolchain in ~/.tcshrc), else the Ubuntu default
 PREFIX="${RISCV_PREFIX:-riscv64-unknown-elf-}"
 if command -v "${PREFIX}gcc" >/dev/null 2>&1; then
   make -C sw/cfu_test --no-print-directory imem.hex

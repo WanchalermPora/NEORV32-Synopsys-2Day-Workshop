@@ -177,7 +177,7 @@ The CFU receives every instruction with opcode `custom-0`. You implement:
    report_timing -to [all_outputs] -max_paths 3
    ```
 
-**Checkpoint**: `check_timing` reports no unconstrained endpoints and no unclocked registers, and `OUTPUT_LOAD` really is 50 fF.
+**Checkpoint**: `check_timing` reports no unclocked registers and no unconstrained data inputs or outputs. The only warnings left are the 6 caused by the reset false path (5 × TCK-001 on the reset synchroniser's `RSTB` pins, 1 × TCK-012 on `rstn_i`). `OUTPUT_LOAD` really is 50 fF.
 
 **Questions**
 1. Why is `clk_i` excluded from the input delay and driving cell?
@@ -198,12 +198,12 @@ fc_shell -gui   # open_lib work/neorv32_asic_top.nlib ; open_block neorv32_asic_
 **Checkpoint**
 - `reports/config_A/floorplan/pg_connectivity.rpt`: no floating standard cells or macros.
 - `reports/config_A/floorplan/pg_drc.rpt`: no violations.
-- In the GUI: five fixed macros with keep-out halos, a ring on M7/M8, a mesh, M1 rails.
+- In the GUI: five fixed macros with keep-out halos, a power ring on M5/M6 and vertical M6 straps. No M1 rails yet: Module 8 adds them after placement.
 
 **Questions**
 1. The script uses 50 % utilisation. What happens to routing if you set 80 %? Try it on a copy.
 2. Why do the macros connect to the mesh on M5/M6 rather than M1?
-3. Signals may only use M1–M7 (`set_ignored_layers`). Why keep M8/M9 for power?
+3. The power ring and straps are on M5/M6, yet signals may use M1–M7 (`set_ignored_layers`). How do signal wires get past the M6 straps, and why are the rails left until after placement?
 
 ---
 

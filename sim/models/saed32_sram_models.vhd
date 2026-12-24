@@ -38,6 +38,10 @@ architecture behav of SRAM1RW512x32 is
 
   type mem_t is array (0 to 511) of std_ulogic_vector(31 downto 0);
 
+  -- Reads the firmware image: one 32-bit hex word per line (hread), word 0
+  -- first, at most 512 words. "impure" because it reads a file. Called once,
+  -- to give the memory its initial value. The run scripts copy imem.hex into
+  -- the folder the simulator runs in (sim_ghdl/ or sim_vcs/).
   impure function load_f(name : string) return mem_t is
     file     f      : text;
     variable status : file_open_status;
@@ -64,11 +68,16 @@ architecture behav of SRAM1RW512x32 is
     return m;
   end function;
 
+  -- the memory array, filled from imem.hex when the simulation starts
   signal mem : mem_t := load_f(INIT_FILE);
+  -- read data register: like the real macro, O changes only on a CE edge
   signal q   : std_ulogic_vector(31 downto 0) := (others => '0');
 
 begin
 
+  -- one access per rising CE edge: write if WEB = '0', else read
+  -- (no timing: data is ready right after the edge, so the wrapper's 1-cycle
+  --  acknowledge matches it)
   process(CE)
   begin
     if rising_edge(CE) then
@@ -106,6 +115,8 @@ end entity;
 
 architecture behav of SRAM1RW1024x8 is
 
+  -- the DMEM lanes start as all zero (the firmware's start-up code clears and
+  -- initialises its data itself)
   type mem_t is array (0 to 1023) of std_ulogic_vector(7 downto 0);
   signal mem : mem_t := (others => (others => '0'));
   signal q   : std_ulogic_vector(7 downto 0) := (others => '0');
