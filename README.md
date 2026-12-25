@@ -14,7 +14,8 @@ No licences needed for the RTL simulation:
 ```bash
 sudo apt-get install ghdl gcc-riscv64-unknown-elf \
      picolibc-riscv64-unknown-elf tcl make python3
-make check          # full-system simulation: solution passes, unfinished skeleton fails
+make check          # Tcl syntax, and the unfinished CFU skeleton must FAIL its test
+                    # (instructors: with instructor/ cloned, also checks the solution PASSES)
 make sim            # simulate YOUR custom function unit (rtl/lab/)
 ```
 
@@ -69,10 +70,13 @@ See [`VERSIONS.md`](VERSIONS.md). NEORV32 is pinned to **v1.13.9**.
 
 ## Status
 
-The RTL, firmware and testbench are verified in GHDL, and every Tcl script is checked for well-formed syntax. The Synopsys scripts have not yet been run on a licensed install. 
+The RTL, firmware and testbench are verified in GHDL, and every Tcl script is checked for well-formed syntax. The full Synopsys flow ran clean on the training server on 22 Dec 2026 (see [`VERSIONS.md`](VERSIONS.md)); the reference logs and reports are kept in the private instructor repository.
+
+A public `make check` cannot test a completed lab: the solution is in the instructor repository, so the public check only confirms that the unfinished skeleton fails as it should.
 
 ## Licences
 
 - `third_party/neorv32/`: BSD-3-Clause, see `third_party/neorv32/LICENSE`.
 - SAED32 EDK files are licensed to your institution and are **not** part of this repository.
-- Workshop material: no licence chosen yet. Until a `LICENSE` file is added, all rights are reserved by the author.
+- Workshop code (RTL, scripts, constraints, firmware, testbench, Makefile): BSD-3-Clause, see [`LICENSE`](LICENSE).
+- Documents and slides (`docs/`, this README, `VERSIONS.md`): CC BY 4.0, see [`LICENSE-docs.md`](LICENSE-docs.md).

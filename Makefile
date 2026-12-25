@@ -77,7 +77,8 @@ check: tcl-check
 	  echo "instructor/ not present: skipping solution simulations"; \
 	fi
 	scripts/sim/run_ghdl.sh --cfu lab --expect-fail
-	@if cmp -s sw/cfu_test/imem.hex sw/cfu_test/imem_prebuilt.hex; then echo "firmware: committed imem_prebuilt.hex matches the build"; \
+	@if [ ! -f sw/cfu_test/imem.hex ]; then echo "firmware: no RISC-V GCC build here, the simulation used the committed imem_prebuilt.hex"; \
+	elif cmp -s sw/cfu_test/imem.hex sw/cfu_test/imem_prebuilt.hex; then echo "firmware: committed imem_prebuilt.hex matches the build"; \
 	else echo "Warning: sw/cfu_test/imem_prebuilt.hex differs from this build (other compiler version, or main.c changed: then run make fw-prebuilt)"; fi
 
 # Module 4 on the server: VCS + FSDB waveforms for Verdi

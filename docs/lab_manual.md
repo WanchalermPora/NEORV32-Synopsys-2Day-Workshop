@@ -221,7 +221,8 @@ make finish CONFIG=A    # fillers, checks, Verilog/SPEF/SDF/GDS
 **Checkpoint**
 - `reports/config_A/routed/timing_setup.rpt` and `timing_hold.rpt`: no negative slack.
 - `reports/config_A/cts/clock_qor.rpt`: note skew and latency.
-- `reports/config_A/final/check_routes.rpt`: no DRC, open or short.
+- `reports/config_A/final/check_routes.rpt`: no opens or shorts. About 23 "off-grid" DRCs remain, all on M3 and below, and that is expected here: they are router track-grid reports at standard-cell pins that extra repair passes do not remove. A sign-off DRC run (IC Validator) would decide whether any matter.
+- `reports/config_A/final/design_mismatch.rpt`: the same one library mismatch you have seen since Module 1. `finish` writes the GDS anyway (`-allow_design_mismatch`), because it does not change the layout.
 - `reports/config_A/final/check_lvs.rpt`: no opens or shorts.
 - `outputs/neorv32_asic_top_A.gds` exists. Open it in the GUI or a GDS viewer.
 
