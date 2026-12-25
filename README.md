@@ -70,7 +70,7 @@ See [`VERSIONS.md`](VERSIONS.md). NEORV32 is pinned to **v1.13.9**.
 
 ## Status
 
-The RTL, firmware and testbench are verified in GHDL, and every Tcl script is checked for well-formed syntax. The full Synopsys flow ran clean on the training server on 22 Dec 2026 (see [`VERSIONS.md`](VERSIONS.md)); the reference logs and reports are kept in the private instructor repository.
+The RTL, firmware and testbench are verified in GHDL, and every Tcl script is checked for well-formed syntax. The full Synopsys flow completed on the training server on 22 Dec 2026, every step without errors; the router leaves about 23 off-grid DRCs, which the lab manual (Module 8) explains (see [`VERSIONS.md`](VERSIONS.md)); the reference logs and reports are kept in the private instructor repository.
 
 A public `make check` cannot test a completed lab: the solution is in the instructor repository, so the public check only confirms that the unfinished skeleton fails as it should.
 

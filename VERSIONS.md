@@ -12,6 +12,6 @@
 | SAED 32nm EDK | `SAED32_EDK` (1P9M: `saed32nm_1p9m.tf`, RVT standard cells, `SRAM1RW512x32` + `SRAM1RW1024x8`) | path set in `config/site.tcl`, never committed |
 | Server OS | Red Hat Enterprise Linux 8.10 (Ootpa), kernel 4.18.0-553 | training server esidcad3; csh/tcsh login shell |
 
-Verified: full clean regression on the training server, 22 Dec 2026 (all steps of configuration A, synthesis of B/C/D, VCS). Reference results are in the instructor repository's `golden/`.
+Verified: full regression on the training server, 22 Dec 2026 (all steps of configuration A, synthesis of B/C/D, VCS), every step without errors. The router leaves about 23 off-grid DRCs (lab manual, Module 8). That run used the SDC as shipped, with `OUTPUT_LOAD 0.05` (the Module 6 exercise). Reference results are in the instructor repository's `golden/`.
 
 Freeze these for the life of a course run. Review NEORV32 once a year, not per release: upstream changes interfaces between patch releases.

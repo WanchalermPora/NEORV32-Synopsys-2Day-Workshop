@@ -169,7 +169,7 @@ The CFU receives every instruction with opcode `custom-0`. You implement:
 **You will learn** to read and complete an SDC, and to prove nothing is left unconstrained.
 
 1. Read `constraints/neorv32_asic_top.sdc` line by line.
-2. Find the library's capacitance unit and fix `OUTPUT_LOAD` if needed:
+2. Find the library's capacitance unit. `OUTPUT_LOAD 0.05` in the SDC was written assuming the unit is pF (0.05 pF = 50 fF). Work out what 0.05 really means in this library:
    ```tcl
    open_lib work/neorv32_asic_top.nlib
    open_block neorv32_asic_top_A/synthesized
@@ -178,8 +178,9 @@ The CFU receives every instruction with opcode `custom-0`. You implement:
    report_timing -from [all_inputs] -max_paths 3
    report_timing -to [all_outputs] -max_paths 3
    ```
+3. If the load is not 50 fF, fix it. Change `set OUTPUT_LOAD` in `constraints/neorv32_asic_top.sdc` so it means 50 fF (later syntheses then use it), and apply it in this session: `source constraints/neorv32_asic_top.sdc` again (or `set_load <value> [all_outputs]`). Run `report_timing -to [all_outputs] -max_paths 3` again and compare the slack with step 2. Do not save the block.
 
-**Checkpoint**: `check_timing` reports no unclocked registers and no unconstrained data inputs or outputs. The only warnings left are the 6 caused by the reset false path (5 × TCK-001 on the reset synchroniser's `RSTB` pins, 1 × TCK-012 on `rstn_i`). `OUTPUT_LOAD` really is 50 fF.
+**Checkpoint**: `check_timing` reports no unclocked registers and no unconstrained data inputs or outputs. The only warnings left are the 6 caused by the reset false path (5 × TCK-001 on the reset synchroniser's `RSTB` pins, 1 × TCK-012 on `rstn_i`). You can state the library's capacitance unit, your `OUTPUT_LOAD` now means 50 fF, and you can say how much the output-path slack changed after the fix.
 
 **Questions**
 1. Why is `clk_i` excluded from the input delay and driving cell?
