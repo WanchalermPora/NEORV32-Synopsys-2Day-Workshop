@@ -92,12 +92,14 @@ make ppa
 
 **Checkpoint**: `reports/config_{A,B,C,D}/synthesis/` all exist. Fill in this table from `make ppa` (your numbers, not the instructor's):
 
-| Config | Total cell area | Register file area | Multiplier area | WNS (ns) | Total power |
-|---|---|---|---|---|---|
-| A | | | | | |
-| B | | | | | |
-| C | | | | | |
-| D | | | | | |
+| Config | Logic area (comb. + seq., µm²) | Worst reg→reg path | Slack (ns) | Total power |
+|---|---|---|---|---|
+| A | | | | |
+| B | | | | |
+| C | | | | |
+| D | | | | |
+
+Synthesis flattens most of the hierarchy (only the CPU keeps its own line in `area.rpt`), so compare logic area rather than looking for the register file or multiplier by name. The five SRAMs are the same in every configuration.
 
 **Questions**
 1. B: by how much did area grow, and where is the new critical path? Is it worth it at 50 MHz? At what clock would it start to matter?
@@ -127,7 +129,7 @@ The CFU receives every instruction with opcode `custom-0`. You implement:
    make sim              # or GHDL: identical files, free, works on your laptop
    ```
 4. Open the waveform (`make vcs` then `verdi -ssf sim_vcs/wave.fsdb &`) and find one `ADD16`: `start_i`, `inst_i`, `rs1_i`, `rs2_i`, `result_o`, `valid_o` in `tb_neorv32_asic_top/dut/neorv32_inst/core_complex_gen(0)/core_complex_inst/cpu_inst/cpu_alu_inst/cpu_alu_cfu_enabled/cpu_alu_cfu_inst`.
-5. Re-synthesise configuration A with your CFU (`make elab synth CONFIG=A`) and note the area of the CFU instance.
+5. Re-synthesise configuration A with your CFU (`make elab synth CONFIG=A`) and compare the logic area with your Module 3 run of A: the difference is what ADD16 cost.
 
 **Checkpoint**: the console shows `RESULT: PASS (ADD16, BSWAP32, SB/SH)` and `TB RESULT: PASS`. Before you change anything, the skeleton prints `RESULT: FAIL`. That is expected.
 
