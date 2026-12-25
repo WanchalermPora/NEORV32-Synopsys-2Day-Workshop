@@ -7,9 +7,9 @@
 | Design | `neorv32_asic_top`: RV32IMC CPU + custom function unit, 2 KB IMEM (1× SRAM1RW512x32), 4 KB DMEM (4× SRAM1RW1024x8), 8-bit GPIO, UART |
 | Clock | 50 MHz (20 ns) |
 | Prerequisites | Basic VHDL or Verilog, Linux shell, what a flip-flop and a timing path are |
-| Run everything from | the repository root (`NEORV32_Workshop/`) |
+| Run everything from | the repository root (`NEORV32-Synopsys-2Day-Workshop/`) |
 
-Each module lists **what you will learn**, **what to run**, **what you should see** (the checkpoint) and **questions** to answer in your notebook. If a step fails and you cannot fix it in 10 minutes, ask the instructor for the checkpoint block and carry on: every module starts from a saved block.
+Each module lists **what you will learn**, **what to run**, **what you should see** (the checkpoint) and **questions** to answer in your notebook. If a step fails and you cannot fix it in 10 minutes, ask an assistant, then use the catch-up line for the next module (see **Catching up** at the end): every module starts from blocks that earlier steps saved, and the whole flow rebuilds in a few minutes.
 
 ---
 
@@ -231,6 +231,22 @@ make finish CONFIG=A    # fillers, checks, Verilog/SPEF/SDF/GDS
 3. What is still missing before this GDS could go to a foundry? List at least four items.
 
 ---
+
+## Catching up
+
+Each lab needs only the steps before it. If you fall behind, or your earlier results are missing, run the line for the lab you want to start, then carry on with that lab as normal:
+
+| To start | Run | Takes |
+|---|---|---|
+| Module 1 | fix `config/site.tcl`, then `make ndm elab CONFIG=A` | 10 s |
+| Module 2 | `make ndm elab CONFIG=A` | 10 s |
+| Module 3 | `make ndm elab synth CONFIG=A`, then `make elab synth CONFIG=B` (and `C`, `D`), then `make ppa` | 4 min |
+| Module 4 | nothing: the simulation starts from `rtl/lab/neorv32_cpu_alu_cfu.vhd` | — |
+| Modules 5 and 6 | `make ndm elab synth CONFIG=A` | 1 min |
+| Module 7 | `make ndm elab synth floorplan CONFIG=A` | 1 min |
+| Module 8 | `make ndm elab synth floorplan CONFIG=A`, then `make pnr finish CONFIG=A` | 5 min |
+
+Times are for a quiet server; with the whole class running they can double. If one of these lines itself fails, your setup is broken (usually `config/site.tcl` or an edited script): check `git status` and ask an assistant. After catching up, still read the reports of the step you skipped.
 
 ## Reference
 
